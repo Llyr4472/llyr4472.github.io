@@ -1,0 +1,28 @@
+# Prashant Giri (Llyr)
+
+> Prashant Giri, known online as Llyr (Llyr4472), is a security researcher and penetration tester from Kathmandu, Nepal. He works as a Penetration Tester at Yeti Cyber Ops Pvt. Ltd., co-founded the Y3ti@Sec CTF team, and studies B.Sc. CSIT at Patan Multiple Campus, Tribhuvan University.
+
+## About
+- [About Prashant Giri](https://www.prashantgiri360.com.np/about/): experience, education, certifications (CRTA, LetsDefend SOC Analyst, EC-Council EHE), skills
+- [Projects](https://www.prashantgiri360.com.np/projects/): Y3ti@Sec, blog, knowledge base, self-hosted tools
+- [Portfolio](https://hi.prashantgiri360.com.np/): penetration testing portfolio and certificates
+
+## Highlights
+- Penetration Tester at Yeti Cyber Ops (2025 - present)
+- Ranked #1 in Nepal on LetsDefend
+- Co-founder of Y3ti@Sec, ranked #4 in Nepal on CTFtime
+- Certified Red Team Analyst (CRTA)
+- Bug bounty hunter on HackerOne
+
+## Writing
+- [Llyr's Blog](https://blog.prashantgiri360.com.np/): Hack The Box, TryHackMe and CTF writeups, SIEM tutorials
+- [Knowledge base](https://knowledgebase.prashantgiri360.com.np/): public cybersecurity notes
+
+## Profiles
+- [GitHub](https://github.com/Llyr4472): Llyr4472
+- [HackerOne](https://hackerone.com/llyr): llyr
+- [LinkedIn](https://www.linkedin.com/in/prashantgiri360): prashantgiri360
+- [Instagram](https://www.instagram.com/prasha.nt__): prasha.nt__
+- [Hack The Box](https://app.hackthebox.com/users/1009643): llyr4472
+- [TryHackMe](https://tryhackme.com/p/llyr4472): llyr4472
+- [LetsDefend](https://app.letsdefend.io/user/llyr4472): llyr4472
