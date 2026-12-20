@@ -1,0 +1,23 @@
+when: July 2026
+name: Organiser, Kavach CTF
+text: Ran the servers and wrote challenges for an inter-college competition with 30 teams.
+
+when: January 2026
+name: Won the NCHL Penetration Testing Competition
+text: First place, as a team.
+
+when: 2025 to now
+name: Penetration tester, YetiCyberOps
+text: Security assessments and web application testing.
+
+when: 2024 to now
+name: B.Sc. Computer Science and Information Technology
+text: Patan Multiple Campus, Tribhuvan University.
+
+when: 2024
+name: Started bug bounty hunting
+text: On HackerOne and Bugcrowd.
+
+when: 2022 to 2024
+name: +2 Science
+text: Kathmandu Model Secondary School.

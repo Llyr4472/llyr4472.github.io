@@ -1,0 +1,44 @@
+id: arrival
+label: Arrival
+
+id: swayambhu
+label: About me
+head: About me
+text: Penetration tester, CTF player and computer science student, known online as Llyr.
+link: More about me
+href: /about/
+
+id: durbar
+label: Work
+head: I test what others built
+text: I break into web applications, with permission, so the holes get closed before someone else finds them.
+link: See my work
+href: /work/
+
+id: patan
+label: Projects
+head: Things I built
+text: A tool that catches callbacks, a CTF I helped organise, and a Burp Suite extension.
+link: See the projects
+href: /projects/
+
+id: nyatapola
+label: Credentials
+head: My credentials
+text: Certified in red teaming, web security and penetration testing, and #1 in Nepal on LetsDefend.
+link: See the credentials
+href: /credentials/
+
+id: boudha
+label: Writing
+head: I write down what I learn
+text: CTF solutions, lab setups and open study notes.
+link: Read the highlights
+href: /writing/
+
+id: dharahara
+label: Contact
+head: Write to me
+text: For work, a question, or a bug worth talking about.
+link: Get in touch
+href: /contact/

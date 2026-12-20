@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {plan,onWater,onRoad,BRIDGES} from '../src/world/city.js';import {PLACES,pathAt} from '../src/world/path.js';
+const ground={durbar:{r:36},patan:{r:34},nyatapola:{r:32},boudha:{r:31},dharahara:{r:20}},street=74;
+const city=plan({hAt:()=>2,ground,street}),H=city.houses;
+test('the city is full but not endless',()=>{assert.ok(H.length>4500&&H.length<9500,'houses: '+H.length)});
+test('the same city every time',()=>{const b=plan({hAt:()=>2,ground,street}).houses;assert.equal(b.length,H.length);assert.deepEqual(b.at(-1),H.at(-1))});
+test('no house stands in a river or on a road',()=>{for(const h of H){assert.ok(!onWater(h.x,h.z),'in water '+h.x+','+h.z);assert.ok(!onRoad(h.x,h.z),'on road '+h.x+','+h.z)}});
+test('squares and the view into them stay open',()=>{for(const p of PLACES){const g=ground[p.id];if(!g)continue;for(const h of H){const x=h.x-p.at[0],z=h.z-p.at[1];assert.ok(Math.hypot(x,z)>g.r,p.id+' built over');assert.ok(!(z>0&&z<street&&Math.abs(x+z*.11)<11),p.id+' view blocked')}}});
+test('houses keep off the steep ground and the Swayambhu hill',()=>{const c=plan({hAt:x=>x>400?40:2,ground,street}).houses;assert.ok(c.every(h=>h.x<=402&&Math.hypot(h.x,h.z)>95))});
+test('there is always a city under the flight',()=>{for(let s=.34;s<=1;s+=.001){const p={},l={};pathAt(s,p,l);const k=70/Math.hypot(l.x-p.x,l.z-p.z),x=p.x+(l.x-p.x)*k,z=p.z+(l.z-p.z)*k,n=H.filter(h=>Math.hypot(h.x-x,h.z-z)<80).length;assert.ok(n>=7,'empty at '+s.toFixed(2)+': '+n)}});
+test('every bridge crosses water and meets a road',()=>{for(const b of BRIDGES){assert.ok(onWater(b.x,b.z),'dry bridge '+b.x);assert.ok(onRoad(b.x,b.z),'bridge without a road '+b.x)}});

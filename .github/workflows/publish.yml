@@ -1,0 +1,36 @@
+# Builds the site from this branch and puts the result on main, which GitHub Pages serves.
+name: Publish
+on:
+  push:
+    branches: [source]
+permissions:
+  contents: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Put the built site on main
+        run: |
+          git fetch --depth=1 origin main
+          git worktree add ../site FETCH_HEAD
+          test -s dist/index.html && test -s dist/CNAME
+          rsync -a --delete --exclude=.git dist/ ../site/
+          cp .github/about-main.md ../site/README.md
+          cd ../site
+          git config user.name Llyr4472
+          git config user.email 84441177+Llyr4472@users.noreply.github.com
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git commit -m "Publish $(git -C "$GITHUB_WORKSPACE" log -1 --format='%h: %s')"
+          git push origin HEAD:main

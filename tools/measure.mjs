@@ -1,0 +1,7 @@
+import {chromium} from 'playwright-core';
+const b=await chromium.launch({channel:'msedge',args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','--mute-audio']});
+for(const [name,w,h,d,mob,thr] of [['laptop',1440,810,1.5,false,1],['phone-size, CPU slowed 4x',390,844,3,true,4]])for(const q of [0,.2,.6,1]){const c=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:d,isMobile:mob,hasTouch:mob});const p=await c.newPage();const s=await c.newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:thr});
+ await p.goto('http://localhost:4474/?nointro&p='+q);await p.waitForFunction(()=>document.documentElement.dataset.ready,null,{timeout:120000});const ready=await p.evaluate(()=>performance.now());
+ const r=await p.evaluate(()=>{const D=window.__dbg,g=D.R.getContext(),px=new Uint8Array(4),a=[];D.R.setAnimationLoop(null);for(let i=0;i<150;i++){const t=performance.now();D.step(.016);D.draw();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);if(i>=30)a.push(performance.now()-t)}a.sort((x,y)=>x-y);return {median:a[60].toFixed(1),p95:a[114].toFixed(1),...D.stat,dpr:D.dpr}});
+ console.log(name,'p='+q,'ready',(ready/1000).toFixed(1)+'s',JSON.stringify(r));await c.close()}
+await b.close()

@@ -1,0 +1,5 @@
+Contact: https://hackerone.com/llyr
+Contact: https://www.linkedin.com/in/prashantgiri360
+Expires: 2027-12-10T00:00:00.000Z
+Preferred-Languages: en, ne
+Canonical: https://www.prashantgiri360.com.np/.well-known/security.txt

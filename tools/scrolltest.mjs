@@ -1,0 +1,6 @@
+import {chromium} from 'playwright-core';const b=await chromium.launch({channel:'msedge',args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','--mute-audio']});
+const p=await b.newPage({viewport:{width:1280,height:720}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text().slice(0,300)));
+await p.goto(process.argv[2]||'http://localhost:4473/');await p.waitForFunction(()=>window.__dbg?.reveal>=1,null,{timeout:60000});
+const out=[];for(const t of [0,.5,1,.25]){await p.evaluate(t=>scrollTo(0,t*(document.documentElement.scrollHeight-innerHeight)),t);const ok=await p.waitForFunction(t=>Math.abs(window.__dbg.prog-t)<.01,t,{timeout:15000}).then(()=>true,()=>false);out.push(t+':'+ok)}
+await p.setViewportSize({width:900,height:1100});await p.waitForFunction(()=>Math.abs(window.__dbg.cam.aspect-900/1100)<.02,null,{timeout:8000}).then(()=>out.push('resize:true'),()=>out.push('resize:false'));
+console.log(out.join(' '),'errors',errs.length,errs.slice(0,3));await b.close()

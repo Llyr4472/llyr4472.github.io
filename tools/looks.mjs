@@ -1,0 +1,8 @@
+// Pictures of the site as a visitor sees it. Usage: node tools/looks.mjs url outdir
+import {chromium} from 'playwright-core';const [,,url,out]=process.argv,b=await chromium.launch({channel:'msedge',args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist']});
+for(const [n,w,h,m] of [['L',1536,864,false],['P',390,844,true]]){const c=await b.newContext({viewport:{width:w,height:h},isMobile:m,hasTouch:m,deviceScaleFactor:m?2:1}),p=await c.newPage();p.on('pageerror',e=>console.log('ERROR',n,e.message));const snap=k=>p.screenshot({path:out+'/ui-'+n+'-'+k+'.png'});
+ const go=async(u,k)=>{await p.goto('about:blank');await p.goto(url+u);await p.waitForFunction(()=>document.documentElement.dataset.ready);await p.waitForFunction(()=>document.querySelector('[data-place].on'));await p.waitForTimeout(700);await snap(k)};
+ await go('?nointro','home');await p.click('#places summary');await snap('places');await go('?nointro#nyatapola','nyata');
+ for(const k of ['work','projects']){await p.evaluate(k=>document.querySelector('a[href="/'+k+'/"]').click(),k);await p.waitForFunction(k=>location.pathname==='/'+k+'/'&&document.querySelector('#sheet').open,k);await p.waitForTimeout(600);await snap(k);if(k==='work'){await p.evaluate(()=>document.querySelector('#sheet .tower').scrollIntoView({block:'center'}));await snap('tower')}}
+ await p.goto(url+'contact/');await p.waitForTimeout(400);await snap('direct');await c.close()}
+await b.close();

@@ -1,0 +1,5 @@
+node_modules/
+dist/
+tools/.serve-test.mjs
+*.log
+test/private-words.txt

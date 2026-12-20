@@ -1,0 +1,39 @@
+kind: blog
+name: Cross origin communication
+url: https://blog.prashantgiri360.com.np/Cross%20origin%20communication/
+text: How pages on different origins talk to each other, and what goes wrong
+
+kind: blog
+name: Setting up a SIEM lab with Wazuh
+url: https://blog.prashantgiri360.com.np/Setting%20up%20SIEM%20Lab%20Using%20Wazuh/
+text: Build a home lab that collects logs and catches attacks
+
+kind: blog
+name: SmileyCTF 2025: SAAS
+url: https://blog.prashantgiri360.com.np/SAAS%20Writeup/
+text: Forging a signature from a square-root oracle
+
+kind: blog
+name: Hack The Box: Loggy
+url: https://blog.prashantgiri360.com.np/HTB%20Loggy%20Walkthrough/
+text: Taking a keylogger written in Go apart
+
+kind: notes
+name: Web security
+url: https://knowledgebase.prashantgiri360.com.np/CWSE/
+text: From the CWSE path
+
+kind: notes
+name: Malware analysis
+url: https://knowledgebase.prashantgiri360.com.np/Blue-Teaming/Malware-Analysis/Malware-Analysis
+text: How to take a sample apart
+
+kind: notes
+name: SOC analyst notes
+url: https://knowledgebase.prashantgiri360.com.np/Blue-Teaming/SOC-Analyst-Notes/
+text: Alerts, attacks and the tools that catch them
+
+kind: notes
+name: Incident response on Linux
+url: https://knowledgebase.prashantgiri360.com.np/Blue-Teaming/Cysa+-Prep/Incident-Response-on-Linux/
+text: Where to look when a machine is compromised

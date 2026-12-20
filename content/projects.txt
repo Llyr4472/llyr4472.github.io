@@ -1,0 +1,23 @@
+name: Toast
+icon: toast
+text: Some security holes never answer in the page; they call out to another server instead. Toast gives you an address to plant and shows every DNS, HTTP and email callback the moment it lands. Payloads for SSRF, XXE, Log4j and blind XSS are one click away.
+link: Open Toast
+url: https://toast.prashantgiri360.com.np
+
+name: Kavach CTF
+icon: shield
+text: Kavach means armour. It was an inter-college Capture The Flag competition at NCIT in Balkumari in July 2026, with 53 students in 30 teams. I helped organise it: I ran the servers from start to finish and wrote challenges of my own.
+link: Read the report
+url: https://edusanjal.com/post/ncits-citc-organizes-kavach-capture-flag-inter-college-cybersecurity-competition/
+
+name: SIEM lab on Wazuh
+icon: bell
+text: A home lab that gathers logs in one place and raises the alarm when something looks like an attack. The whole build is written up so you can repeat it.
+link: Build it yourself
+url: https://blog.prashantgiri360.com.np/Setting%20up%20SIEM%20Lab%20Using%20Wazuh/
+
+name: authz-sentinel
+icon: door
+text: A Burp Suite extension that replays your traffic as every other user, and proves the leak when one person's data turns up in another's response. A modern take on Autorize, with an MCP server so an AI assistant can drive it.
+link: See it on GitHub
+url: https://github.com/Llyr4472/authz-sentinel
