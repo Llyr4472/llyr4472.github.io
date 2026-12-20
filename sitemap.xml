@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.prashantgiri360.com.np/</loc><lastmod>2026-12-20</lastmod></url>
-  <url><loc>https://www.prashantgiri360.com.np/work/</loc><lastmod>2026-12-20</lastmod></url>
-  <url><loc>https://www.prashantgiri360.com.np/projects/</loc><lastmod>2026-12-20</lastmod></url>
-  <url><loc>https://www.prashantgiri360.com.np/credentials/</loc><lastmod>2026-12-20</lastmod></url>
-  <url><loc>https://www.prashantgiri360.com.np/writing/</loc><lastmod>2026-12-20</lastmod></url>
-  <url><loc>https://www.prashantgiri360.com.np/contact/</loc><lastmod>2026-12-20</lastmod></url>
-  <url><loc>https://www.prashantgiri360.com.np/about/</loc><lastmod>2026-12-20</lastmod></url>
-  <url><loc>https://www.prashantgiri360.com.np/credits/</loc><lastmod>2026-12-20</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>https://www.prashantgiri360.com.np/</loc><lastmod>2026-12-20</lastmod><image:image><image:loc>https://www.prashantgiri360.com.np/still/arrival.webp</image:loc></image:image></url>
+  <url><loc>https://www.prashantgiri360.com.np/work/</loc><lastmod>2026-12-20</lastmod><image:image><image:loc>https://www.prashantgiri360.com.np/still/durbar.webp</image:loc></image:image></url>
+  <url><loc>https://www.prashantgiri360.com.np/projects/</loc><lastmod>2026-12-20</lastmod><image:image><image:loc>https://www.prashantgiri360.com.np/still/patan.webp</image:loc></image:image></url>
+  <url><loc>https://www.prashantgiri360.com.np/credentials/</loc><lastmod>2026-12-20</lastmod><image:image><image:loc>https://www.prashantgiri360.com.np/still/nyatapola.webp</image:loc></image:image></url>
+  <url><loc>https://www.prashantgiri360.com.np/writing/</loc><lastmod>2026-12-20</lastmod><image:image><image:loc>https://www.prashantgiri360.com.np/still/boudha.webp</image:loc></image:image></url>
+  <url><loc>https://www.prashantgiri360.com.np/contact/</loc><lastmod>2026-12-20</lastmod><image:image><image:loc>https://www.prashantgiri360.com.np/still/dharahara.webp</image:loc></image:image></url>
+  <url><loc>https://www.prashantgiri360.com.np/about/</loc><lastmod>2026-12-20</lastmod><image:image><image:loc>https://www.prashantgiri360.com.np/still/swayambhu.webp</image:loc></image:image></url>
+  <url><loc>https://www.prashantgiri360.com.np/credits/</loc><lastmod>2026-12-20</lastmod><image:image><image:loc>https://www.prashantgiri360.com.np/still/patan.webp</image:loc></image:image></url>
 </urlset>
