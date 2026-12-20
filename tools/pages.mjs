@@ -50,7 +50,7 @@ writing:()=>{const h=read('highlights'),list=(k,t)=>`<section><h2>${t}</h2><ul c
 <div class="two">${list('blog','From the blog')}
 ${list('notes','From the knowledge base')}</div>${steps('writing')}`},
 contact:()=>`${where('dharahara')}<h1 tabindex="-1">Contact</h1><p class="lead">Need something tested, found something strange, or want to play a CTF together? Write to me.</p>
-<p class="doors"><a href="mailto:${MAIL}">${ICONS.letter}<span><b>Email me</b> ${MAIL.replace('@','@<wbr>')}</span></a> <a href="https://go.prashantgiri360.com.np/discord" rel="noopener">${ICONS.talk}<span><b>Message me on Discord</b> For a question, or a CTF together</span></a></p>
+<p class="doors"><!--email_off--><a href="mailto:${MAIL}">${ICONS.letter}<span><b>Email me</b> ${MAIL.replace('@','@<wbr>')}</span></a><!--/email_off--> <a href="https://go.prashantgiri360.com.np/discord" rel="noopener">${ICONS.talk}<span><b>Message me on Discord</b> For a question, or a CTF together</span></a></p>
 <h2>Elsewhere</h2><ul class="profiles">${PROFILES.filter(x=>x[0]!=='Instagram').map(([n,u,l])=>`<li><a href="${l}" rel="me noopener">${n}</a> <span>${u}</span></li>`).join('')}</ul>${steps('contact')}`,
 about:()=>`${where('swayambhu')}<h1 tabindex="-1">About Prashant Giri</h1>
 <div class="me"><img src="/assets/prashant-giri-llyr.jpg" width="400" height="400" alt="Llyr's avatar, a tomato" loading="lazy"><p class="lead">I am Prashant Giri, better known online as Llyr (Llyr4472): a security researcher and penetration tester from Kathmandu, Nepal.</p></div>
