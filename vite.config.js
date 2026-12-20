@@ -7,4 +7,6 @@ export default {appType:'mpa',build:{target:'es2022',chunkSizeWarningLimit:900},
   transformIndexHtml:{order:'pre',handler:(h,c)=>c.path==='/index.html'?render('home'):h},
   generateBundle:{order:'post',handler(_,b){const css=Object.keys(b).find(f=>f.endsWith('.css'));if(!css)this.error('no stylesheet in the build');
     for(const p of [...PAGES.slice(1),{id:'lost',path:'/404.html'}])this.emitFile({type:'asset',fileName:p.path.slice(1)+(p.path.endsWith('/')?'index.html':''),source:render(p.id,{css:'/'+css})});
-    this.emitFile({type:'asset',fileName:'sitemap.xml',source:sitemap()});this.emitFile({type:'asset',fileName:'llms.txt',source:llms()})}}}]};
+    this.emitFile({type:'asset',fileName:'sitemap.xml',source:sitemap()});this.emitFile({type:'asset',fileName:'llms.txt',source:llms()})}}},
+  // the home page names the valley's files itself, so they start downloading at once and not one after another
+  {name:'ahead',apply:'build',transformIndexHtml:{order:'post',handler:(h,c)=>h.replace('/*world*/',()=>Object.keys(c.bundle||{}).filter(f=>/world-[^/]*\.js$|\.bin$/.test(f)).map(f=>"'/"+f+"'").join())}}]};

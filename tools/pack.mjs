@@ -1,0 +1,2 @@
+// Height files, packed without losing anything: each height is stored as its difference from what its neighbours suggest, low bytes first, then high bytes. unpack() in src/world/land.js undoes it.
+export const pack=(a,w)=>{const n=a.length,o=new Uint8Array(n*2);for(let i=0;i<n;i++){const x=i%w,y=i>=w,d=((a[i]-(x&&y?a[i-1]+a[i-w]-a[i-w-1]:x?a[i-1]:y?a[i-w]:0))<<16)>>16,z=(d<<1)^(d>>15);o[i]=z;o[n+i]=z>>8}return o};

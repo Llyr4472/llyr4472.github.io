@@ -5,7 +5,7 @@ export function noiseTex(){ // tileable: r fbm, g ridged, b fine grain, a streak
   const L=[4,8,16,32,64].map(lat),F=lat(128),S1=lat(96),S2=lat(8);
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const u=i/N,v=j/N;let f=0,a=.5,r=0;for(const l of L){const q=l(u,v);f+=a*q;r+=a*(1-Math.abs(q*2-1));a*=.5}const k=(j*N+i)*4;d[k]=f/.97*255;d[k+1]=r/.97*255;d[k+2]=(F(u,v)*.6+rnd()*.4)*255;d[k+3]=(S1(u,S2(u,v)*.06)*.8+F(u,v)*.2)*255}
   const t=new THREE.DataTexture(d,N,N);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
-const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')]};
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d',{willReadFrequently:true})]};
 const tex=c=>{const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t};
 export function eyesTex(){const [c,g]=cv(1024,800);const G=g.createLinearGradient(0,0,0,800);G.addColorStop(0,'#e9bb57');G.addColorStop(.6,'#dca545');G.addColorStop(1,'#c48a31');g.fillStyle=G;g.fillRect(0,0,1024,800);
   g.globalAlpha=.12;for(let i=0;i<220;i++){g.fillStyle=rnd()>.5?'#fff0b8':'#8a5518';g.fillRect(rnd()*1024,rnd()*800,30+rnd()*150,1+rnd()*2)}g.globalAlpha=1;

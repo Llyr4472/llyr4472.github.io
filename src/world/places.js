@@ -1,15 +1,15 @@
 // The five landmark squares. Each is one painted geometry: origin at the middle of its square, ground at y 0, front to the south (+z).
-import * as THREE from 'three';import {paint,merge,box,cyl,roof,gable} from './build.js';import {rnd,seed} from './textures.js';
+import * as THREE from 'three';import {paint,merge,box,block,again,cyl,roof,gable} from './build.js';import {rnd,seed} from './textures.js';
 // r: half width of the levelled square; a street runs south from it toward where you stand
 export const STREET=74;
 export const GROUND={durbar:{r:36,y:6},patan:{r:34,y:6},nyatapola:{r:32,y:6},boudha:{r:31,y:6},dharahara:{r:20,y:6}};
 const GOLD='#e0a843',WHITE='#f1e8d6',STONE='#d8cdb6',PALE='#e2d8c3',BRICK='#b4573a',BRICK2='#c07a56',RED='#a63524',TIMBER='#4f2c24',TILE='#8d4a38',LIT='#ffcf6b',DARK='#3a2530';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const put=(g,x=0,y=0,z=0,ry=0,s=1)=>{if(s!==1)g.scale(s,s,s);if(ry)g.rotateY(ry);return g.translate(x,y,z)};
-const ball=(r,x,y,z,w=8,h=6)=>new THREE.SphereGeometry(r,w,h).translate(x,y,z);
-const tip=(r,h,y,s=6,x=0,z=0)=>new THREE.ConeGeometry(r,h,s).translate(x,y+h/2,z);
+const ball=(r,x,y,z,w=8,h=6)=>again('s'+r+','+w+','+h,()=>new THREE.SphereGeometry(r,w,h)).translate(x,y,z);
+const tip=(r,h,y,s=6,x=0,z=0)=>again('t'+r+','+h+','+s,()=>new THREE.ConeGeometry(r,h,s)).translate(x,y+h/2,z);
 // a straight timber from p to q
-const _o=new THREE.Object3D();const beam=(p,q,t,w=t)=>{_o.position.copy(p).add(q).multiplyScalar(.5);_o.up.set(0,1,0);_o.lookAt(q);_o.updateMatrix();return new THREE.BoxGeometry(w,t,p.distanceTo(q)).applyMatrix4(_o.matrix)};
+const _o=new THREE.Object3D();const beam=(p,q,t,w=t)=>{_o.position.copy(p).add(q).multiplyScalar(.5);_o.up.set(0,1,0);_o.lookAt(q);_o.updateMatrix();return block(w,t,p.distanceTo(q)).applyMatrix4(_o.matrix)};
 const four=f=>[0,1,2,3].map(i=>f(i*Math.PI/2));
 
 function person(x,z,c,y=0,s=1){const r=rnd()*6.283,sit=rnd()<.16,P=[paint(cyl(.10,.23,sit?.3:.66,7,0),c),paint(cyl(.15,.14,.40,7,.62),c),paint(ball(.115,0,1.18,.01,7,6),'#9a6548'),paint(ball(.125,0,1.225,-.035,7,5),'#231b26'),paint(box(.07,.40,.09,.185,.56,.04),'#9a6548'),paint(box(.07,.40,.09,-.185,.56,.04),'#9a6548'),paint(box(.34,.13,.22,0,.88,0),rnd()<.5?'#f0e2c6':c)];return P.map((g,i)=>{if(sit&&i)g.translate(0,-.36,0);return put(g,x,y,z,r,s)})}
