@@ -14,15 +14,17 @@ a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:.2em}a:h
 /* the valley */
 #c,#dawn{display:none}.world #c,.world #dawn,.world #dawn img{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;max-width:none;display:block}.world #dawn img{object-fit:cover}.world.deep #dawn{display:none}#c{touch-action:pan-y}
 /* the painting stands there from the first moment; the living valley fades in over it */
-html.world{background:#4d7c9c linear-gradient(#22507f,#6f9cae 46%,#8fa3a0 58%,#8d8fae)}.world #c{opacity:0}.world.lit #c{opacity:1}.arriving #c{transition:opacity 1.1s ease-in-out}
+html.world{background:#4d7c9c linear-gradient(#22507f,#6f9cae 46%,#8fa3a0 58%,#8d8fae)}.world #c{opacity:0}.world.lit #c{opacity:1}.arriving #c{transition:opacity 1.1s ease-in-out}.world.live #c{opacity:1;transition:none}
 /* the opening: one line, the crest of the Himalaya, then the colour soaks into the paper. The line itself never moves: a sheet of the same paper slides off it, which every browser can do without a hitch */
 #sketch{display:none}.sketch #sketch{display:block;position:fixed;inset:0;height:100vh;height:100lvh;overflow:hidden;pointer-events:none;background:#efe2c8}html.sketch{background:#efe2c8}.soak #sketch{background:none}
 #sketch canvas,#sketch svg{position:absolute;inset:0;width:100%;height:100%;display:block}#sketch canvas{opacity:0;transition:opacity .15s linear}#sketch canvas.in{opacity:1}#sketch .tall{display:none}#sketch path{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-#sketch i{position:absolute;inset:0 -90px 0 0;background:linear-gradient(90deg,rgba(239,226,200,0),#efe2c8 90px);animation:unveil 1.2s cubic-bezier(.5,.05,.4,1) .1s both;will-change:transform}@keyframes unveil{from{transform:translateX(-90px)}to{transform:translateX(100%)}}
+#sketch i{position:absolute;inset:0 -90px 0 0;background:linear-gradient(90deg,rgba(239,226,200,0),#efe2c8 90px);animation:unveil 2.4s cubic-bezier(.45,.06,.35,1) .1s both;will-change:transform}@keyframes unveil{from{transform:translateX(-90px)}to{transform:translateX(100%)}}
 #sketch svg{transition:opacity .9s ease-in-out .2s}.soak #sketch svg{opacity:0}.quick #sketch{opacity:0;transition:opacity .35s ease-out}
 /* dark words on paper, pale words on the painting: the pale ones are a copy (.dusk) laid over the dark ones, so the change is one fade and nothing is drawn again */
 .sketch .name,.sketch .hint{transition:opacity .6s ease-in-out;will-change:opacity}.sketch:not(.quick) :is(.name,.hint):not(.dusk){color:var(--ink)}.sketch:not(.quick) .name:not(.dusk) :is(.aka,.role,.ways),.sketch:not(.quick) .hint:not(.dusk){text-shadow:0 0 5px #efe2c8,0 0 5px #efe2c8,0 0 4px #efe2c8}.world.sketch .on .dusk,.world.wash .on :is(.name,.hint):not(.dusk){opacity:0}.world.wash .on .dusk{opacity:1}.dusk{pointer-events:none!important}.sketch .arrive.on::after{transition:opacity .6s ease}.sketch:not(.wash) .arrive.on::after{opacity:0}
-.world .home main{position:relative;height:1360vh;height:calc(1260vh + 100lvh)}.world [data-place]{position:absolute;left:0;width:100%;height:1px;top:calc(210vh*var(--i))}
+/* how far it is from one place to the next: about one scroll */
+:root{--leg:110vh}
+.world .home main{position:relative;height:calc(6*var(--leg) + 100vh);height:calc(6*var(--leg) + 100lvh)}.world [data-place]{position:absolute;left:0;width:100%;height:1px;top:calc(var(--leg)*var(--i))}
 #arrival{--i:0}#swayambhu{--i:1}#durbar{--i:2}#patan{--i:3}#nyatapola{--i:4}#boudha{--i:5}#dharahara{--i:6}
 .world [data-place]>picture{display:none}.wait [data-place].on>picture{display:block;position:fixed;inset:0;z-index:1}.wait .on>picture img{width:100%;height:100%;object-fit:cover}
 .world .name,.world .slip,.world .hint{position:fixed;z-index:2;opacity:0;pointer-events:none;transition:opacity .45s ease,transform .6s cubic-bezier(.2,.7,.2,1)}.world .on .name,.world .on .slip,.world .on .hint{opacity:1;transform:none;pointer-events:auto}
