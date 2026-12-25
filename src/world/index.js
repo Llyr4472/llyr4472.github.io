@@ -1,8 +1,8 @@
-import * as THREE from 'three'; import {COMMON} from './glsl.js'; import {PLACES,STOPS,pathAt,nearest,dayAt,follow,HAND,FINGER,hand,settle,raise,LAND,pulse} from './path.js'; import {DOM,HILL,VN,HW,HH,HX,HZ,HZ0} from './dims.js'; import {crew,geometry,fewer,copies,plane,picture} from './parts.js'; import {mistMap} from './mist.js'; import * as QU from './quality.js'; import {FXAAShader} from 'three/addons/shaders/FXAAShader.js';
+import * as THREE from 'three'; import {COMMON} from './glsl.js'; import {PLACES,STOPS,pathAt,nearest,dayAt,follow,HAND,FINGER,hand,settle,raise,LAND,pulse} from './path.js'; import {frame} from '../frame.js'; import {DOM,HILL,VN,HW,HH,HX,HZ,HZ0} from './dims.js'; import {crew,geometry,fewer,copies,plane,picture} from './parts.js'; import {mistMap} from './mist.js'; import * as QU from './quality.js'; import {FXAAShader} from 'three/addons/shaders/FXAAShader.js';
 THREE.ColorManagement.enabled=false;
 // Draws the valley into a canvas and follows the page scroll. Rejects when the device cannot draw it.
-export async function createWorld({canvas,intro=true,onPlace=()=>{},onLit=()=>{},onLost=()=>{},onFirst=()=>{},built=async()=>{},go=null,pause=()=>{}}){
-const Q=new URLSearchParams(location.search),INTRO=intro&&!Q.has('nointro');
+export async function createWorld({canvas,shown=()=>0,where=async()=>({at:0}),cover=async()=>true,onPlace=()=>{},onLit=()=>{},onLost=()=>{}}){
+const Q=new URLSearchParams(location.search);
 let FIX=Q.has('p')?+Q.get('p'):null;
 const coarse=matchMedia('(pointer:coarse)').matches||innerWidth<800, calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -12,7 +12,7 @@ const mixed=async()=>{const g=R.getContext(),x=g.getExtension('KHR_parallel_shad
 const drawn=async()=>{const g=R.getContext(),f=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();if(f){while(!g.isContextLost()&&g.getSyncParameter(f,g.SYNC_STATUS)!==g.SIGNALED)await new Promise(r=>setTimeout(r,25));g.deleteSync(f)}};
 let R;const open=()=>{R=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});canvas.addEventListener('webglcontextlost',()=>{held=true;R.setAnimationLoop(null);onLost()},{once:true});R.outputColorSpace=THREE.LinearSRGBColorSpace;R.autoClear=false};
 // the valley is built in short pieces, so a slow phone can still answer a touch in between
-let rest=performance.now(),sent=0;const send=()=>{while(sent<scene.children.length)R.compile(scene.children[sent++],cam,scene)},breathe=async()=>{send();if(performance.now()-rest<8)return;await new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=r;c.port2.postMessage(0)});await pause();rest=performance.now()};
+let rest=performance.now(),sent=0;const send=()=>{while(sent<scene.children.length)R.compile(scene.children[sent++],cam,scene)},breathe=async()=>{send();if(performance.now()-rest<8)return;await new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=r;c.port2.postMessage(0)});rest=performance.now()};
 let held=false;const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,1.5,7000);
 const LEVEL=9;
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
@@ -240,6 +240,7 @@ void main(){vec4 n=texture2D(uNoise,v*uView/uW/620.);vec4 n2=texture2D(uNoise,v*
  float fibre=(n2.b-.5)*.05+(n.r-.5)*.035;col*=1.+fibre;
  vec2 q=v-.5;col*=1.-dot(q,q)*.20;col=mix(col,col*col*(3.-2.*col),.16);
  gl_FragColor=vec4(col,1.);}`,{tC:{value:null},tD:{value:null},uNoise:U.uNoise,uRes:{value:new THREE.Vector2()},uView:{value:new THREE.Vector2()},uFit:{value:new THREE.Vector2(1,1)},uW:{value:1},uDay:U.uDay,uTime:U.uTime});
+if(Q.has('view')){const m=fin.s.children[0].material,f=m.fragmentShader;m.fragmentShader=f.replace('col*=1.-dot(q,q)*.20;','');if(f===m.fragmentShader)throw Error('the darker corners are drawn differently now: change this and #still::after together')}   // the page darkens the corners of a painting itself, to fit each screen
 const fx=pass('uniform vec2 uFit;'+FXAAShader.fragmentShader.replace('texture( tex2D, uv )','textureLod( tex2D, uv, 0.0 )').replace('varying vec2 vUv;','').replaceAll('vUv','(v*uFit)'),{tDiffuse:{value:null},resolution:{value:new THREE.Vector2()},uFit:fin.u.uFit});let post;
 // Sharpness (see quality.js). The sheets are cut once, at the sharpest level in use; a softer level just draws on a smaller part of them, so changing it never makes the picture stop.
 const LV=QU.levels(coarse,devicePixelRatio);let top=Q.has('sharp')?LV.reduce((a,x,i)=>Math.abs(x-Q.get('sharp'))<Math.abs(LV[a]-Q.get('sharp'))?i:a,0):QU.first(coarse,LV),P=QU.pace({L:LV,level:top,coarse}),dpr=LV[top],vw=innerWidth,vh=innerHeight,range=1,dirty=false;
@@ -267,11 +268,14 @@ function toPicture(){scrollTo({top:G.at/LEGS*range,behavior:'instant'});G.landed
 function steer(dt){if(G.step(page(),dt,down>0,prog*LEGS))toPicture()}
 // fly: a straight flight from where you are to a stop, with a lift in the middle
 let fly=null;const RC=new THREE.Vector3(),RT=new THREE.Vector3();
-// the arrival: from further out and earlier in the morning, gliding in to the first place. It waits 1.9 s first: the fade ends, and the browser's own clean-up after it (a 70 ms pause) falls on a still camera
-const HOLD=Q.has('arrive');let arr=HOLD||(INTRO&&!calm)?1:0,arrT=-.45,lit=false,smooth=0;const light=()=>{if(!lit){lit=true;onLit()}};
+// the arrival: from further out and earlier in the morning, gliding in to the first place
+let arr=0,arrT=0,lit=false,smooth=0,wake=0;
+// for tools/stills.mjs: one frame of a place, framed wider than any screen (see src/frame.js)
+const SHOT=Q.has('view')?frame(Q.get('view')==='tall'?.5:2,1,Math.round((FIX??0)*(STOPS.length-1))).span:null,lens=()=>{const [w,u,d]=SHOT,m=Math.max(u,d),full=vh*2*m/(u+d);cam.fov=Math.atan(m)*360/Math.PI;cam.aspect=w/m;U.lampPx.value=vh*dpr/(u+d);cam.setViewOffset(vw,full,0,(m-u)/(2*m)*full,vw,vh)};
+const light=()=>{if(!lit){lit=true;onLit()}};
 function place(){let t=clamp(prog),e=1;pathAt(t,cam.position,T);if(fly){const f=clamp(fly.t);e=f*f*f*(f*(f*6-15)+10);cam.position.lerpVectors(fly.c,cam.position,e);cam.position.y+=Math.sin(Math.PI*e)*fly.lift;T.lerpVectors(fly.l,T,e);t=lerp(fly.p0,t,e)}else if(arr){PV.subVectors(cam.position,T).normalize();cam.position.addScaledVector(PV,130*arr);cam.position.y+=24*arr}RC.copy(cam.position);RT.copy(T);{const n=nearest(fly?(e<.5?fly.p0:prog):prog),p=STOPS[n.i];if(fly)n.d=e<.5?n.d+e*.8:(1-e)*.8;onPlace(n.i,n.d,t);U.uClear.value.set(p.at[0],p.at[1],p.clear||1,p.clear?1-ss(.16,.46,n.d):0)}if(cam.aspect<1)cam.position.lerp(T,-(.12+.10*ss(.20,.42,dayAt(t))*ss(.86,.64,dayAt(t))))
- const d=cam.position.distanceTo(T)*.085;cam.position.y=Math.max(cam.position.y,hAt(cam.position.x,cam.position.z)+3);const right=new THREE.Vector3().subVectors(T,cam.position).cross(cam.up).normalize();cam.position.addScaledVector(right,sm.x*d+Math.sin(time*.13)*d*.18);cam.position.y+=sm.y*d*.45+Math.sin(time*.19)*d*.1;cam.lookAt(T);cam.rotateZ(-sm.x*.012);cam.updateMatrixWorld();const up=Math.round(raise(vh,cam.aspect,t)*vh*4)/4;if(up!==(cam.view?.offsetY||0))cam.setViewOffset(vw,vh,0,up,vw,vh)}
-function step(dt){time+=dt;U.uTime.value=time;if(FIX!==null)prog=FIX;if(fly){fly.t+=dt/fly.s}if(FIX===null&&!fly)steer(dt);const tp=FIX??G.at/LEGS;if(arr&&lit&&!HOLD){if(tp>.004)arrT=Math.max(0,arrT);arrT+=dt*(tp>.004?2.4:1)/4.2;const f=clamp(arrT),h=1-f*f*(3-2*f);arr=f<1?h*h*h:0}if(FIX===null){chase.x=prog;const w=coarse&&(down||G.easing)?FINGER:HAND;prog=follow(chase,tp,G.easing?settle(chase,tp,w,coarse?LAND:6):w,dt);if(Math.abs(prog-tp)<1e-5)G.easing=false;if(Math.abs(prog-tp)>.002)lastMove=Math.max(lastMove,time-1)}
+ const d=cam.position.distanceTo(T)*.085;cam.position.y=Math.max(cam.position.y,hAt(cam.position.x,cam.position.z)+3);const right=new THREE.Vector3().subVectors(T,cam.position).cross(cam.up).normalize();cam.position.addScaledVector(right,sm.x*d+Math.sin(time*.13)*d*.18);cam.position.y+=sm.y*d*.45+Math.sin(time*.19)*d*.1;cam.lookAt(T);cam.rotateZ(-sm.x*.012);cam.updateMatrixWorld();if(SHOT)return lens();const up=Math.round(raise(vh,cam.aspect,t)*vh*4)/4;if(up!==(cam.view?.offsetY||0))cam.setViewOffset(vw,vh,0,up,vw,vh)}
+function step(dt){time+=dt*wake;U.uTime.value=time;if(FIX!==null)prog=FIX;if(fly){fly.t+=dt/fly.s}if(FIX===null&&!fly)steer(dt);const tp=FIX??G.at/LEGS;if(arr&&lit&&!SHOT){if(tp>.004)arrT=Math.max(0,arrT);arrT+=dt*(tp>.004?2.4:1)/4.2;const f=clamp(arrT),h=1-f*f*(3-2*f);arr=f<1?h*h*h:0}if(FIX===null){chase.x=prog;const w=coarse&&(down||G.easing)?FINGER:HAND;prog=follow(chase,tp,G.easing?settle(chase,tp,w,coarse?LAND:6):w,dt);if(Math.abs(prog-tp)<1e-5)G.easing=false;if(Math.abs(prog-tp)>.002)lastMove=Math.max(lastMove,time-1)}
  // the flight keeps real time however slow the phone is; wind and birds need short steps
  dt=Math.min(dt,.05);
  const idle=time-lastMove>5;const tx=idle?Math.sin(time*.31)*.5:tilt.x,ty=idle?-.25+Math.sin(time*.47)*.16:tilt.y;const k=1-Math.exp(-dt*(idle?.35:3.2));sm.x=lerp(sm.x,tx,k);sm.y=lerp(sm.y,ty,k);
@@ -296,7 +300,6 @@ const asks=[];let asked=0,tick=16.7,nth=0;const listen=now=>{if(asked&&now-asked
 // paint front to back, so nothing hidden gets painted first: near things, fog, land, Himalaya, sky
 scene.children[0].renderOrder=10;himal.renderOrder=20;
 for(const t of [wa,wb]){R.setRenderTarget(t);R.setClearColor(0,0);R.clear()}size();
-if(FIX===null&&!INTRO){prog=clamp(scrollY/range);chase={x:prog,v:0,z:prog};G.jump(prog*LEGS)}   // a refresh keeps your place
 // one shadow map for the whole city: the painted sun stands still, so each thing is drawn into it once, when it is there, and stays
 const W=Math.min(coarse?2048:4096,R.capabilities.maxTextureSize),sc=new THREE.OrthographicCamera(),shadeT=new THREE.WebGLRenderTarget(W,W/2,{format:THREE.RedFormat,depthTexture:Object.assign(new THREE.DepthTexture(W,W/2,THREE.UnsignedIntType),{compareFunction:THREE.LessEqualCompare,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter})}),shadeM={};
 {const v=new THREE.Vector3(),a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];sc.position.set(340,0,165).addScaledVector(U.uLight.value,1100);sc.lookAt(340,0,165);sc.updateMatrixWorld();
@@ -312,8 +315,8 @@ R.setRenderTarget(main);for(const a of [fin.s,fx.s,sim.s,haze.scene]){await brea
 const tiny=new THREE.WebGLRenderTarget(1,1),inked=new Set(),unseenDraw=o=>{const v=o.visible,c=o.frustumCulled;o.visible=true;o.frustumCulled=false;R.setRenderTarget(tiny);R.render(o,cam);o.visible=v;o.frustumCulled=c};
 ink=async()=>{for(const o of [...scene.children])if(!inked.has(o)&&!EMPTY.includes(o.geometry)){inked.add(o);shade(o);if(!o.frustumCulled)unseenDraw(o);await breathe()}};
 const paints=mixed().then(()=>{mayInk=true});
-await now();const start=FIX??prog,soon=start>.02?TOWN:cam.aspect>1.2?TOWN.slice(0,1):[];for(const n of soon){await raiseUp(n);await breathe()}
-await paints;await mixed();await built();await ink();U.uSh.value=shadeT.depthTexture;
+await now();const start=prog=FIX??shown(),soon=start>.02?TOWN:cam.aspect>1.2?TOWN.slice(0,1):[];for(const n of soon){await raiseUp(n);await breathe()}
+await paints;await mixed();await ink();U.uSh.value=shadeT.depthTexture;
 // first what you see first. Places further off are drawn once, unseen and a little at a time, when the valley is already alive, so the first visit to each does not stall
 step(.016);draw();const unseen=scene.children.filter(o=>!o.visible||o.frustumCulled);let coming=TOWN.length-soon.length;
 const ahead=()=>{const t0=performance.now();while(unseen.length&&performance.now()-t0<3){const o=unseen.pop();if(o.fresh){o.fresh=false;shade(o)}unseenDraw(o)}
@@ -322,11 +325,18 @@ let still=false;
 (async()=>{for(const n of TOWN.slice(soon.length)){for(const o of await raiseUp(n)){o.fresh=true;unseen.unshift(o)}coming--}part.close()})().catch(onLost);
 for(const m of oneSided)m.side=THREE.FrontSide;   // which sides are drawn is only a switch on the card, but three.js would make a second shader for it if it knew before the first drawing
 await drawn();await tune();
-// the colour of the opening soaks straight into this first picture, which holds still until it is in. Firefox tidies its memory once at about that moment, and on a still picture nobody sees it
-let may=!go;go?.then(()=>{may=true});if(onFirst())arrT=-.1;if(!INTRO)light();
+// The painting on the page is this very frame: the valley begins at that place, at that moment, and stands still until it has faded in over it
+const pose=({at,far})=>{prog=FIX??at/LEGS;chase={x:prog,v:0,z:prog};G.jump(prog*LEGS);arr=far&&!calm?1:0;arrT=-.1;time=wake=0;lastMove=-99;fresh=true;sm.set(0,0);tilt.set(0,0);gust.set(0,0,0);const h=STOPS[nearest(prog).i];for(const b of birds){b.p.set(h.at[0]+Math.cos(b.a)*b.r,b.y-(h.clear?9:0),h.at[1]+Math.sin(b.a)*b.r);b.v.set(0,0,0)}step(.016);draw()};
+// anywhere but on the landing the far temples are in sight, so they must have come first
+const whole=async()=>{while(coming||unseen.length){ahead();await new Promise(r=>setTimeout(r,unseen.length?0:12))}};
+window.__dbg={get frames(){return stat.n},setProg:s=>{FIX=s;prog=s},scene,fin,gustLen:()=>Math.hypot(gust.x,gust.z),stat,get arrival(){return arr},get reveal(){return lit?1:0},R,cam,step,draw,get dpr(){return dpr},get pace(){return P},get prog(){return prog},get unseen(){return unseen.length+coming}};
+if(SHOT||FIX!==null){if(SHOT)await whole();pose({at:0,far:Q.has('arrive')});await drawn();light();if(SHOT){document.documentElement.dataset.ready='1';return {flyTo:async()=>{},hold(){},progress:()=>prog}}}
+else for(;;){const s=await where();if(s.at)await whole();if(dirty){dirty=false;size()}pose(s);await drawn();if(!dirty&&await cover(s)&&!dirty)break}
+if(!arr)light();
 let half=false,odd=0;const beat=pulse();
-function loop(now){if(!may)return;listen(now);half=coarse&&P.every===1&&!arr&&!fly&&time-lastMove>6&&Math.abs(clamp(scrollY/range)-prog)<.002;if(half&&(odd^=1))return;if(!half&&P.every>1&&++nth%P.every)return;if(born===null){born=now;prev=now}const raw=(now-prev)/1000;prev=now;const dt=beat(raw);const age=(now-born)/1000;
- if(!lit&&may){smooth=raw<.045?smooth+1:0;if(smooth>5||age>1.2)light()}   // come alive only once frames arrive evenly
+function loop(now){listen(now);half=coarse&&P.every===1&&!arr&&!fly&&time-lastMove>6&&Math.abs(clamp(scrollY/range)-prog)<.002;if(half&&(odd^=1))return;if(!half&&P.every>1&&++nth%P.every)return;if(born===null){born=now;prev=now}const raw=(now-prev)/1000;prev=now;const dt=beat(raw);const age=(now-born)/1000;
+ wake=ss(0,1.6,age);
+ if(!lit){smooth=raw<.045?smooth+1:0;if(smooth>5||age>1.2)light()}   // come alive only once frames arrive evenly
  if(P.room&&!fly&&time-lastMove>4){P.rise(now);if(P.level<top){top=P.level;dirty=true}else fit()}if(dirty){dirty=false;size()}step(calm?dt*.35:dt);draw();if(lit)ahead();if(fly&&fly.t>=1){const d=fly.done;fly=null;d()}
  if(half||raw>.2)P.reset();else if(age>.6&&!Q.has('p')){window.__ms=raw*1000;if(P.feed(raw*1000,tick,now))fit()}}
 const run=()=>{const on=!held&&!document.hidden;if(on)prev=performance.now();asked=0;P.reset();R.setAnimationLoop(on?loop:null)};run();document.addEventListener('visibilitychange',run);
@@ -334,6 +344,6 @@ addEventListener('resize',()=>{if(held){size();dirty=false;draw()}});
 async function flyTo(i){const s=i/(STOPS.length-1);light();fly?.done();
   if(calm){await canvas.animate([{opacity:1},{opacity:0}],{duration:125,fill:'forwards'}).finished;scrollTo({top:s*range,behavior:'instant'});prog=s;chase={x:s,v:0,z:s};G.jump(i);step(.016);draw();canvas.getAnimations().forEach(a=>a.cancel());canvas.animate([{opacity:0},{opacity:1}],{duration:125});return}
   return new Promise(done=>{const to={},look={};pathAt(s,to,look);const far=Math.hypot(to.x-RC.x,to.z-RC.z);fly={t:0,s:clamp(.95+far/600,1.1,1.6),p0:clamp(prog),c:RC.clone(),l:RT.clone(),lift:Math.min(90,far*.16),done};scrollTo({top:s*range,behavior:'instant'});prog=s;chase={x:s,v:0,z:s};G.jump(i);arr=0})}
-window.__dbg={get frames(){return stat.n},setProg:s=>{FIX=s;prog=s},scene,fin,gustLen:()=>Math.hypot(gust.x,gust.z),stat,get arrival(){return arr},get reveal(){return lit?1:0},R,cam,step,draw,get dpr(){return dpr},get pace(){return P},get prog(){return prog},get unseen(){return unseen.length+coming}};document.documentElement.dataset.ready='1';
+document.documentElement.dataset.ready='1';
 return {flyTo,hold(on){if(held!==on){held=on;run()}},progress:()=>prog};
 }
