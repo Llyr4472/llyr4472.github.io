@@ -1,5 +1,5 @@
 // Captions, the Places list and the paper sheets. The pages themselves are ordinary HTML; this only makes moving between them feel like one place.
-import {soak} from './soak.js';
+import {stand} from './stand.js';
 import './style.css';
 const root=document.documentElement,$=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const spots=[...document.querySelectorAll('[data-place]')],places=$('#places'),links=[...places.querySelectorAll('[data-fly]')],sheet=$('#sheet'),page=sheet.querySelector('.page'),scroller=sheet.querySelector('.scroll'),HOME=document.title;
@@ -14,7 +14,7 @@ function follow(t){if(calm)return;const x=Math.min(1,Math.max(0,(t-.0008)/.11)),
 addEventListener('resize',forget);document.fonts?.ready.then(forget);addEventListener('pagehide',()=>{try{sessionStorage.y=scrollY}catch{}});
 const show=i=>{if(i===here)return;here=i;root.classList.toggle('begin',!i);spots.forEach((s,k)=>s.classList.toggle('on',k===i));links.forEach((a,k)=>k===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
 // without the valley the same sections read as a normal page
-function plain(){if(gone)return;gone=true;for(const e of document.querySelectorAll('#sketch,.dusk'))e.remove();const at=Math.max(0,here);world=null;atRest();root.classList.remove('world','lit','wait','arriving','deep','live','sketch','soak','wash','quick');if(sheet.open){location.reload();return}if(at)spots[at].scrollIntoView()}
+function plain(){if(gone)return;gone=true;$('#still')?.remove();const at=Math.max(0,here);world=null;atRest();root.classList.remove('world','lit','live','begin');if(sheet.open){location.reload();return}if(at)spots[at].scrollIntoView()}
 async function fly(i,focus){places.open=false;if(!world){spots[i].scrollIntoView();return}history.replaceState(history.state,'',i?'#'+spots[i].id:location.pathname);const me=++flights;await world.flyTo(i);if(focus&&me===flights)spots[i].querySelector('h1,h2').focus({preventScroll:true})}
 links.forEach((a,i)=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();fly(i,true)}));
 spots.forEach((s,i)=>s.addEventListener('focusin',e=>{if(world&&!quiet&&i!==here&&e.target.matches(':focus-visible'))fly(i,false)}));
@@ -49,18 +49,7 @@ addEventListener('popstate',()=>{leaving=false;if(PAGES.has(location.pathname)){
 if(root.classList.contains('world')){
   // coming back from a refreshed sheet: return to where the reader was
   if(history.scrollRestoration==='manual'){if(history.state?.y!=null)scrollTo(0,history.state.y);addEventListener('load',()=>setTimeout(()=>{history.scrollRestoration='auto'},300))}
-  // until the valley is ready, the painting and words of the nearest place stand in for it
-  let at=spots.findIndex(s=>'#'+s.id===location.hash);const still=()=>{const top=scrollY<40;if(!top)at=0;show(top&&at>0?at:Math.round(Math.min(1,scrollY/Math.max(1,root.scrollHeight-innerHeight))*(spots.length-1)));root.classList.toggle('wait',!top||at>0)},ready=()=>{removeEventListener('scroll',still);root.classList.remove('wait')};
-  still();addEventListener('scroll',still,{passive:true});const late=setTimeout(()=>{ready();plain()},30000);
-  // the opening covers the wait: the crest is drawn while the valley is built, then the colour soaks straight into the living valley. If that is late, a painting of the same view stands in for it. Any touch ends it
-  const sketch=root.classList.contains('sketch')&&$('#sketch');if(!sketch)$('#sketch')?.remove();
-  // on a machine too slow to do both at once, the valley waits until the colour is in
-  let film=null,painted=false,first;const alive=new Promise(r=>first=r),opening=(async()=>{if(!sketch)return;let pale=[];const bare=()=>{for(const e of pale)e.remove();pale=[]};const KEYS=['pointerdown','wheel','touchstart','keydown','scroll'];let end;const hand=new Promise(r=>{end=()=>{root.classList.add('quick');root.classList.remove('wash');bare();r()}});for(const k of KEYS)addEventListener(k,end,{passive:true,once:true});if(scrollY>=40)end();
-    film=soak(sketch);const turn=()=>root.classList.add('wash');
-    const show=async()=>{await Promise.all(sketch.getAnimations({subtree:true}).map(a=>a.finished.catch(()=>{})));await Promise.race([alive,wait(1100)]);
-      if(!root.classList.contains('live')){painted=true;await $('#dawn img').decode().catch(()=>{})}
-      if(gone||root.classList.contains('quick'))return;if(!film){root.classList.add('quick');return wait(380)}
-      pale=[...document.querySelectorAll('#arrival>.name,#arrival>.hint')].map(e=>{const c=e.cloneNode(true);c.classList.add('dusk');c.inert=true;c.setAttribute('aria-hidden','true');e.after(c);return c});
-      film.canvas.classList.add('in');await wait(160);if(gone||root.classList.contains('quick'))return;root.classList.add('soak');await film.play(1900,x=>{if(x>.36&&!gone&&!root.classList.contains('quick'))turn()})};
-    await Promise.race([hand.then(()=>wait(380)),wait(10000),show()]);for(const k of KEYS)removeEventListener(k,end);root.classList.remove('sketch','soak','wash','quick');sketch.remove();addEventListener('scroll',bare,{once:true,passive:true});setTimeout(bare,700)})();
-  import('./world/index.js').then(m=>{const intro=!location.hash&&scrollY<40;const bare=()=>$('#dawn')?.remove();if(intro)root.classList.add('arriving');return m.createWorld({canvas:$('#c'),intro,built:()=>painted?opening:0,pause:()=>film?.struggling()?opening:0,go:opening,onFirst:()=>{if(gone||!sketch?.isConnected||painted||root.classList.contains('quick'))return false;root.classList.add('live');bare();first();return true},onPlace:(i,d,t)=>{if(gone)return;ready();show(d<.24?i:-1);follow(t)},onLit:()=>{if(gone)return;root.classList.add('lit');if(intro)setTimeout(bare,1300);else bare()},onLost:plain})}).then(w=>{clearTimeout(late);if(gone)w.hold(true);else world=w}).catch(e=>{clearTimeout(late);console.warn('The valley could not be drawn here:',e.message);ready();plain()})}
+  // the paintings answer at once, and the valley takes over when it is ready. If it never is, the paintings stay
+  const y=scrollY,hash=spots.findIndex(s=>'#'+s.id===location.hash),from=hash>0&&y<40?hash:Math.round(Math.min(1,y/Math.max(1,root.scrollHeight-innerHeight))*(spots.length-1));
+  if(from!==window.__still.at)window.__still(from);const paint=world=stand({canvas:$('#c'),start:from,show});
+  import('./world/index.js').then(m=>m.createWorld({canvas:$('#c'),where:paint.where,cover:paint.cover,onPlace:(i,d,t)=>{if(gone||world===paint)return;show(d<.24?i:-1);follow(t)},onLit:()=>{if(gone)return;root.classList.add('live','lit');$('#still')?.remove()},onLost:plain})).then(w=>{if(gone){w.hold(true);return}world=w;if(paint.held)w.hold(true)}).catch(e=>{console.warn('The valley could not be drawn here:',e.message);plain()})}
