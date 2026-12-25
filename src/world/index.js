@@ -324,8 +324,8 @@ let still=false;
 (async()=>{for(const n of TOWN.slice(soon.length)){for(const o of await raiseUp(n)){o.fresh=true;unseen.unshift(o)}coming--}part.close()})().catch(onLost);
 for(const m of oneSided)m.side=THREE.FrontSide;   // which sides are drawn is only a switch on the card, but three.js would make a second shader for it if it knew before the first drawing
 await drawn();await tune();
-// The valley begins at the place you are at, and stands still until it is shown
-const pose=({at,far})=>{prog=FIX??at/LEGS;chase={x:prog,v:0,z:prog};G.jump(prog*LEGS);arr=far&&!calm?1:0;arrT=0;time=wake=0;lastMove=-99;fresh=true;sm.set(0,0);tilt.set(0,0);gust.set(0,0,0);const h=STOPS[nearest(prog).i];for(const b of birds){b.p.set(h.at[0]+Math.cos(b.a)*b.r,b.y-(h.clear?9:0),h.at[1]+Math.sin(b.a)*b.r);b.v.set(0,0,0)}step(.016);draw()};
+// The valley begins at the place you are at, and stands still until it is shown. The arrival waits a second longer, until most of the night has lifted: so long everything lies exactly on its shape by night
+const pose=({at,far})=>{prog=FIX??at/LEGS;chase={x:prog,v:0,z:prog};G.jump(prog*LEGS);arr=far&&!calm?1:0;arrT=-.3;time=wake=0;lastMove=-99;fresh=true;sm.set(0,0);tilt.set(0,0);gust.set(0,0,0);const h=STOPS[nearest(prog).i];for(const b of birds){b.p.set(h.at[0]+Math.cos(b.a)*b.r,b.y-(h.clear?9:0),h.at[1]+Math.sin(b.a)*b.r);b.v.set(0,0,0)}step(.016);draw()};
 // anywhere but on the landing the far temples are in sight, so they must have come first
 const whole=async()=>{while(coming||unseen.length){ahead();await new Promise(r=>setTimeout(r,unseen.length?0:12))}};
 window.__dbg={get frames(){return stat.n},setProg:s=>{FIX=s;prog=s},scene,fin,gustLen:()=>Math.hypot(gust.x,gust.z),stat,get arrival(){return arr},get reveal(){return lit?1:0},R,cam,step,draw,get dpr(){return dpr},get pace(){return P},get prog(){return prog},get unseen(){return unseen.length+coming}};
