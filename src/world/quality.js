@@ -11,6 +11,7 @@ export function choose(ms,i,L,coarse){const fits=b=>L.findIndex(x=>guess(ms,L[i]
   if(fast>=0)return {level:fast,every:1};
   if(guess(ms,L[i],L.at(-1))<=13.5)return {level:L.length-1,every:1};
   const calm=fits(25);return {level:calm<0?L.length-1:Math.max(coarse?1:0,calm),every:2}}
+// Sharpness is only ever given up to reach 60 pictures a second, never to chase a faster screen.
 // Watches the real frames and steps in within a second, by as many levels as it takes. `top` is the sharpest level there is room for.
 export function pace({L,level=0,every=1,coarse=false}){
   const p={level,every,top:level,period:16.7,room:false};let win=[],span=0,skip=3,was=null,good=0,lock=0,tries=0,wait=20000,rose=-1e9;
@@ -22,7 +23,7 @@ export function pace({L,level=0,every=1,coarse=false}){
   p.feed=(ms,tick,now)=>{if(skip){skip--;return false}win.push(ms);span+=ms;if(span<520||win.length<8)return false;
     const m=mid(win.sort((a,b)=>a-b));win=[];span=0;p.last=m;if(tick>3&&tick<p.period*.85)p.period=tick;
     if(coarse&&p.period<9.5&&p.every===1){p.every=2;reset();return true}   // a phone at 120 a second only gets hot: 60 is plenty
-    const goal=p.period*p.every,over=m/goal;
+    const goal=Math.max(p.period*p.every,16.7),over=m/goal;
     if(was){   // the last step down: did it help?
       if(m>was.m*.93){if(over>1.25&&++tries<2&&p.level<L.length-1){p.level=L.length-1;reset();return true}
         p.level=was.level;p.every=was.every;if(p.period<m/p.every)p.period=m/p.every;lock=now+60000;was=null;tries=0;reset();return true}   // no: the screen itself is held back (a phone saving power), so sharpness comes back
