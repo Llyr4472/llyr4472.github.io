@@ -31,22 +31,24 @@ for(let a=0;a<6;a++){const s=[];for(let i=0;i<N-1;i++)s.push((vals[i+1][a]-vals[
 // you are the one flying: the same scroll moves you about the same way everywhere, only a little slower beside a place
 const ease=f=>f*.66+f*f*(3-2*f)*.34;
 // how the camera follows the hand: three equal softenings in a row. It starts from nothing, slows to nothing and cannot swing past.
-export const HAND=12,FINGER=11;
+// A wheel comes in steps, so it is smoothed; a finger is already smooth, and anything slower than this feels like pulling on elastic.
+export const HAND=12,FINGER=28;
 export function follow(c,to,w,dt){const e=Math.exp(-w*dt);c.z=to+(c.z-to)*e;const d=c.x-c.z,q=(c.v+w*d)*dt;c.v=(c.v-w*q)*e;c.x=c.z+(d+q)*e;return c.x}
 // how softly it comes to rest on a place by itself: slow, yet never so slow that the speed it already has would carry it past
-export const settle=(c,to,w)=>{const d=Math.abs(to-c.x),s=Math.sign(to-c.x);return Math.min(w,Math.max(6,d>1e-6?1.3*c.v*s/d:w))};
+export const settle=(c,to,w,soft=6)=>{const d=Math.abs(to-c.x),s=Math.sign(to-c.x);return Math.min(w,Math.max(soft,d>1e-6?1.3*c.v*s/d:w))};
+export const LAND=8.5;   // softness of that rest on a phone: there in about a second
 // The hand on the page, in legs. One scroll, of any kind, takes you to the next place: let go and the camera glides on to the place you were heading for. A place you cross brakes you softly, and far more firmly once the scroll is fading out by itself, so it never carries you past. A tiny nudge stays where you left it, and pushing on simply flies on.
-export function hand(touch){const NUDGE=touch?.08:.06,PAST=.45,h={at:0,easing:false};let p=0,off=0,from=0,start=0,goal=null,dir=0,v=0,peak=0,low=0,quiet=0,tired=0,busy=false,ended=false;
+export function hand(touch){const NUDGE=touch?.08:.06,PAST=.45,FLICK=.35,h={at:0,easing:false};let p=0,off=0,from=0,start=0,goal=null,dir=0,v=0,peak=0,low=0,quiet=0,tired=0,busy=false,ended=false;
   const back=()=>dir>0?Math.floor(h.at+1e-6):Math.ceil(h.at-1e-6);
   // a new push: only places crossed from here on count. If the last one was still running, the place it was heading for is already yours
   const begin=running=>{from=running&&dir?dir>0?Math.ceil(h.at-1e-6):Math.floor(h.at+1e-6):h.at;start=h.at;goal=null;dir=0;v=peak=quiet=tired=0;busy=true};
   // pushed again while it was still gliding: go on from what is on the screen
-  const again=cam=>{const x=h.easing?cam:h.at;if(h.easing&&(touch||Math.abs(h.at-x)<.3))from=h.at;ended=h.easing=false;busy=true;off+=p-x;h.at=p=start=x;quiet=tired=0};
+  const again=cam=>{if(touch)v=peak=0;const x=h.easing?cam:h.at;if(h.easing&&(touch||Math.abs(h.at-x)<.3))from=h.at;ended=h.easing=false;busy=true;off+=p-x;h.at=p=start=x;quiet=tired=0};
   const move=(r,fading)=>{const LOW=fading?.015:.2,ZONE=fading?.6:.3,D=r-p,to=Math.sign(D),n=Math.ceil(Math.abs(D)/.02);if(to!==dir){if(dir)from=start=h.at;dir=to}
     for(let i=0;i<n;i++){p+=D/n;const k=back(),x=clamp(Math.abs(h.at-k)/ZONE),brake=(k-from)*dir>1e-3?LOW+(1-LOW)*x*x*(3-2*x):1,lag=(p-h.at)*dir,q=h.at+D/n*brake*(1+clamp(lag*1.5,-.5,.3));h.at=clamp(lag<0?q:dir>0?Math.min(q,p):Math.max(q,p),0,LEGS)}p=r};
-  const rest=()=>{const x=h.at;if(goal!==null&&Math.abs(x-start)<.03)h.at=goal;else if(dir){const k=back(),d=Math.abs(x-k),next=from+dir;
+  const rest=flick=>{const x=h.at;if(goal!==null&&!flick&&Math.abs(x-start)<.03)h.at=goal;else if(dir){const k=back(),d=Math.abs(x-k),next=from+dir;
     // a scroll made before the last one had finished takes you one place further than that one did
-    if((from-start)*dir>1e-3&&(x-start)*dir>=.25&&(next-x)*dir>0)h.at=clamp(next,0,LEGS);else if((k-from)*dir>1e-3&&d<=PAST)h.at=k;else if(d>=NUDGE)h.at=clamp(k+dir,0,LEGS)}
+    if((from-start)*dir>1e-3&&(x-start)*dir>=(flick?0:.25)&&(next-x)*dir>0)h.at=clamp(next,0,LEGS);else if((k-from)*dir>1e-3&&d<=PAST)h.at=k;else if(d>=(flick?1e-3:NUDGE))h.at=clamp(k+dir,0,LEGS)}
     goal=h.at;h.easing=Math.abs(h.at-x)>1e-4};
   // put somewhere by the page itself: no feeling, no rest
   h.jump=y=>{h.at=p=from=start=y;off=dir=v=peak=0;goal=null;busy=ended=h.easing=false};
@@ -55,11 +57,14 @@ export function hand(touch){const NUDGE=touch?.08:.06,PAST=.45,h={at:0,easing:fa
   // a person pushes: cam is where the camera is now, finger says it is a touch on the glass
   h.push=(cam,finger)=>{if(ended){if(finger)again(cam)}else if(h.easing)again(cam);else if(!busy)begin();else if(finger){off+=p-h.at;p=h.at;begin(true)}else quiet=0};
   // once a frame: y is where the page is. Says true when the page should be brought to h.at
-  h.step=(y,dt,down,cam)=>{const r=y-off,D=r-p,moved=Math.abs(D)>.0016;v+=((moved?Math.abs(D)/dt:0)-v)*(1-Math.exp(-dt/.08));peak=Math.max(v,peak*Math.exp(-dt/1.5));
+  h.step=(y,dt,down,cam)=>{const r=y-off,D=r-p,moved=Math.abs(D)>(touch&&ended?1e-4:.0016);   // a phone's page must have truly stopped before it is put in its place
+    v+=((moved?Math.abs(D)/dt:0)-v)*(1-Math.exp(-dt/.08));peak=Math.max(v,peak*Math.exp(-dt/1.5));
     if(!busy){if(moved)h.jump(y);return false}
     // it is already gliding to its place. What is left of the old push means nothing; a scroll that picks up speed again is a new one
     if(ended){if(moved){p=r;quiet=0}else quiet+=dt;low=Math.min(low,v);if(!touch&&v>low*1.6+.5){again(cam);return false}if(quiet>.15){busy=ended=false;return true}return false}
     const fading=!down&&(touch||v<.78*peak||v>2);if(moved){move(r,fading);quiet=0}else if(!down)quiet+=dt;
+    // the finger has left the glass: where you are going is clear at once, so fly there now. The page's own coasting, long on some phones, means nothing any more
+    if(touch&&!down&&dir){const gone=Math.abs(h.at-start),flick=v>FLICK&&gone>.004;if(flick||gone>=NUDGE){rest(flick);p=r;ended=true;quiet=0;low=v;return false}}
     tired=fading&&v<.6?tired+dt:0;if(tired>.04){rest();p=r;ended=true;quiet=0;low=v}else if(!down&&quiet>.15){busy=false;rest();return true}return false};
   return h}
 function curve(u,pos,look){let i=0;while(i<N-2&&u>=knots[i+1])i++;
