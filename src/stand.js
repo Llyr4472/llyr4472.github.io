@@ -1,4 +1,4 @@
-// Until the valley is ready, its dawn sky stands in for it: the same words, the same scroll, the same way of being flown to. Then the living valley comes out of that sky.
+// Until the valley is ready, a night sky stands in for it: the same words, the same scroll, the same way of being flown to. Then the night lifts off the living valley.
 import {hand,STOPS} from './world/path.js';
 const LEGS=STOPS.length-1,wait=ms=>new Promise(r=>setTimeout(r,ms));
 export function stand({canvas,start,rest,show}){

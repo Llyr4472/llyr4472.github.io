@@ -337,7 +337,7 @@ function loop(now){listen(now);half=coarse&&P.every===1&&!arr&&!fly&&time-lastMo
  wake=ss(0,1.6,age);
  if(!lit){smooth=raw<.045?smooth+1:0;if(smooth>2||age>1.2)light()}   // come alive only once frames arrive evenly
  if(P.room&&!fly&&time-lastMove>4){P.rise(now);if(P.level<top){top=P.level;dirty=true}else fit()}if(dirty){dirty=false;size()}step(calm?dt*.35:dt);draw();if(lit)ahead();if(fly&&fly.t>=1){const d=fly.done;fly=null;d()}
- if(half||raw>.2)P.reset();else if(now-litAt>1300&&!Q.has('p')){window.__ms=raw*1000;if(P.feed(raw*1000,tick,now))fit()}}
+ if(half||raw>.2)P.reset();else if(now-litAt>1600&&!Q.has('p')){window.__ms=raw*1000;if(P.feed(raw*1000,tick,now))fit()}}
 const run=()=>{const on=!held&&!document.hidden;if(on)prev=performance.now();asked=0;P.reset();R.setAnimationLoop(on?loop:null)};run();document.addEventListener('visibilitychange',run);
 addEventListener('resize',()=>{if(held){size();dirty=false;draw()}});
 async function flyTo(i){const s=i/(STOPS.length-1);light();fly?.done();

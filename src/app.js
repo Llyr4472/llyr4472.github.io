@@ -19,6 +19,8 @@ async function fly(i,focus){places.open=false;if(!world){spots[i].scrollIntoView
 links.forEach((a,i)=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();fly(i,true)}));
 spots.forEach((s,i)=>s.addEventListener('focusin',e=>{if(world&&!quiet&&i!==here&&e.target.matches(':focus-visible'))fly(i,false)}));
 addEventListener('pointerdown',e=>{if(places.open&&!places.contains(e.target))places.open=false});
+// whoever goes by keyboard can reach every place at once, also while the night is still lifting
+addEventListener('keydown',e=>{if(e.key==='Tab')for(const s of spots)s.classList.add('up')});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&places.open){places.open=false;places.firstElementChild.focus()}});
 
 // sheets: fetch the real page, lay its text over the painting, keep the address honest
@@ -56,4 +58,4 @@ if(root.classList.contains('world')){
   const rest=root.classList.contains('rest'),paint=world=stand({canvas:$('#c'),start:from,rest,show:i=>{show(i);hand.moved(i/(spots.length-1))}});
   // the sky and your name first: waking the graphics card holds everything still, for more than half a second on some laptops, so that waits until they really are on the screen. The browser says when it has shown its first picture; asking for the next frame is not enough, those come even while nothing can be shown yet
   const drawn=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),painted=new Promise(r=>{try{new PerformanceObserver(l=>{if(l.getEntriesByName('first-contentful-paint').length)r()}).observe({type:'paint',buffered:true})}catch{r()}}),seen=Promise.race([painted.then(drawn),new Promise(r=>setTimeout(r,1200))]);
-  import('./world/index.js').then(async m=>{await seen;return m.createWorld({canvas:$('#c'),shown:paint.progress,where:paint.where,cover:paint.cover,onPlace:(i,d,t)=>{if(gone||world===paint)return;show(d<.24?i:-1);follow(t);hand.moved(t)},onLit:()=>{if(gone)return;root.classList.add('live','lit');setTimeout(()=>{$('#still')?.remove();idle(()=>up(0))},rest?400:1250)},onLost:plain})}).then(w=>{if(gone){w.hold(true);return}world=w;if(paint.held)w.hold(true)}).catch(e=>{console.warn('The valley could not be drawn here:',e.message);plain()})}
+  import('./world/index.js').then(async m=>{await seen;return m.createWorld({canvas:$('#c'),shown:paint.progress,where:paint.where,cover:paint.cover,onPlace:(i,d,t)=>{if(gone||world===paint)return;show(d<.24?i:-1);follow(t);hand.moved(t)},onLit:()=>{if(gone)return;root.classList.add('live','lit');setTimeout(()=>{$('#still')?.remove();idle(()=>up(0))},rest?400:1550)},onLost:plain})}).then(w=>{if(gone){w.hold(true);return}world=w;if(paint.held)w.hold(true)}).catch(e=>{console.warn('The valley could not be drawn here:',e.message);plain()})}

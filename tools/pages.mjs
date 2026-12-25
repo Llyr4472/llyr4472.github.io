@@ -83,7 +83,7 @@ export function render(id,{css='/src/style.css',js='/src/app.js'}={}){const p=PA
  const others=PAGES.filter(x=>x.id!==p.id).map(x=>`<a href="${x.path}">${x.id==='home'?'The valley':x.id[0].toUpperCase()+x.id.slice(1)}</a>`).join(' ');
  if(home)return `<!doctype html>
 <html lang="en"><head>${head.slice(0,head.indexOf('<title>'))}<script>${FIRST}</script>${head.slice(head.indexOf('<title>'))}<style>${OPENING}</style></head><body class="home">
-<div id="still" aria-hidden="true"><i></i></div><canvas id="c" role="img" aria-label="A painted Kathmandu valley at dawn, with the Himalaya behind it"></canvas>
+<div id="still" aria-hidden="true"><i></i><i></i></div><canvas id="c" role="img" aria-label="A painted Kathmandu valley at dawn, with the Himalaya behind it"></canvas>
 <details id="places"><summary>Places</summary><nav aria-label="Places in the valley"><ol>${read('places').map(c=>`<li><a href="#${c.id}" data-fly>${place(c.id).name}<span>${c.label}</span></a></li>`).join('')}</ol><p><a href="/credits/">Credits</a></p></nav></details>
 <main data-page="home">${BODY.home()}</main>
 <dialog id="sheet" aria-label="Page"><button type="button" id="close">Close</button>${brand(' data-home')}<div class="scroll"><div class="page"></div></div></dialog>
