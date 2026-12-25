@@ -39,15 +39,15 @@ function temple({tiers=3,w=8,steps=3,sh=.6,sw=.95,gold=false,first=.52,next=.34,
   return {a,h:y}}
 const shift=(list,x=0,y=0,z=0,ry=0)=>list.map(g=>{if(ry)g.rotateY(ry);return g.translate(x,y,z)});
 
-const beast=(kind,x,y,z)=>{const c='#cbbd9f',s=Math.sign(x),a=[paint(box(1.3,.35,1.3,x,y,z),STONE)],Y=y+.35;
+const beast=(kind,x,y,z,c='#cbbd9f',foot=STONE)=>{const s=Math.sign(x),a=[paint(box(1.3,.35,1.3,x,y,z),foot)],Y=y+.35;
   if(kind===4)for(const t of [0])a.push(paint(cyl(.26,.42,1.25,7).translate(x,Y,z),c),paint(box(.95,.36,.36,x,Y+.85,z),c),paint(ball(.26,x,Y+1.5,z),c));                                        // wrestlers
   else if(kind===3)a.push(paint(ball(.62,x,Y+.85,z-.1).scale(1,1,1),c),paint(ball(.42,x,Y+1.15,z+.6),c),paint(beam(V(x,Y+1.05,z+.95),V(x,Y+.2,z+1.1),.17),c),paint(box(.9,.6,.9,x,Y,z-.1),c));        // elephants
   else if(kind>0)a.push(paint(cyl(.24,.5,1.1,7).translate(x,Y,z-.1),c),paint(ball(.40,x,Y+1.3,z+.12),c),paint(box(.6,.5,.34,x,Y,z+.38),c),...(kind===1?[paint(beam(V(x+s*.2,Y+.8,z-.2),V(x+s*.75,Y+1.5,z-.5),.16,.5),c)]:[])); // lions, griffins
   else a.push(paint(tip(.46,1.35,Y,7,x,z),c),paint(ball(.22,x,Y+1.42,z),c),paint(tip(.2,.5,Y+1.55,6,x,z),GOLD,1));                                                                             // the two goddesses
   return a};
 
-const pillar=(x,z,h=8)=>[paint(box(1.7,.7,1.7,x,0,z),STONE),paint(cyl(.34,.46,h,10,.7).translate(x,0,z),STONE),paint(cyl(.95,.3,.6,10,h+.7).translate(x,0,z),STONE),paint(cyl(.30,.62,1.1,8,h+1.3).translate(x,0,z),GOLD,1),paint(ball(.3,x,h+2.65,z),GOLD,1),paint(beam(V(x,h+1.5,z-.5),V(x,h+3.5,z-.15),.1,.5),GOLD,1)];
-const kiosk=(x,y,z,s=1,c=PALE)=>{const a=[paint(box(1.5*s,.16*s,1.5*s,x,y,z),c)];for(const i of [-1,1])for(const j of [-1,1])a.push(paint(box(.16*s,1.1*s,.16*s,x+i*.56*s,y+.16*s,z+j*.56*s),c));a.push(paint(box(1.6*s,.16*s,1.6*s,x,y+1.22*s,z),c),paint(new THREE.SphereGeometry(.66*s,8,4,0,6.3,0,1.57).scale(1,1.15,1).translate(x,y+1.36*s,z),c),paint(tip(.12*s,.6*s,y+2.05*s,5,x,z),GOLD,1));return a};
+const pillar=(x,z,h=8,c=STONE)=>[paint(box(1.7,.7,1.7,x,0,z),c),paint(cyl(.34,.46,h,10,.7).translate(x,0,z),c),paint(cyl(.95,.3,.6,10,h+.7).translate(x,0,z),c),paint(cyl(.30,.62,1.1,8,h+1.3).translate(x,0,z),GOLD,1),paint(ball(.3,x,h+2.65,z),GOLD,1),paint(beam(V(x,h+1.5,z-.5),V(x,h+3.5,z-.15),.1,.5),GOLD,1)];
+const kiosk=(x,y,z,s=1,c=PALE,g=1)=>{const a=[paint(box(1.5*s,.16*s,1.5*s,x,y,z),c)];for(const i of [-1,1])for(const j of [-1,1])a.push(paint(box(.16*s,1.1*s,.16*s,x+i*.56*s,y+.16*s,z+j*.56*s),c));a.push(paint(box(1.6*s,.16*s,1.6*s,x,y+1.22*s,z),c),paint(new THREE.SphereGeometry(.66*s,8,4,0,6.3,0,1.57).scale(1,1.15,1).translate(x,y+1.36*s,z),c),paint(tip(.12*s*g,.6*s*g,y+2.05*s,5,x,z),GOLD,1));return a};
 const lamp=(x,y,z)=>paint(ball(.16,x,y,z,5,4),LIT);
 
 export function durbar(){seed(21);const a=paving(GROUND.durbar.r,'#b98566','#c79a78');
@@ -61,19 +61,30 @@ export function durbar(){seed(21);const a=paving(GROUND.durbar.r,'#b98566','#c79
   return merge(a)}
 
 export function patan(){seed(22);const a=paving(GROUND.patan.r,'#b5795c','#c48d6c');
-  // Krishna Mandir: all stone, three open storeys ringed with little pavilions, a curved spire
-  {const k=[];let y=0;for(let i=0;i<4;i++){const q=17-i*1.7;k.push(paint(box(q,.8,q,0,y),i%2?PALE:STONE,0,.05));y+=.8}
-    for(const [w,h,n,s] of [[10.6,4.0,4,1.25],[8.0,3.3,3,1.15],[5.8,2.8,3,.9]]){k.push(paint(box(w*.62,h,w*.62,0,y),'#b9ad97',0,.05));for(const t of four(r=>r)){const c=Math.round(w/1.7);for(let j=0;j<c;j++){const x=(j-(c-1)/2)*w*.94/(c-1||1);k.push(paint(cyl(.17,.2,h*.86,6,y).translate(x,0,w*.47).rotateY(t),PALE))}k.push(paint(box(w*.2,h*.6,.2,0,y+.2,w*.315).rotateY(t),LIT))}
-      k.push(paint(box(w*1.12,h*.16,w*1.12,0,y+h*.86),PALE),paint(box(w*1.2,.16,w*1.2,0,y+h*1.0),STONE));y+=h+.1;
-      for(const t of four(r=>r))for(let j=0;j<n-1;j++){const q=kiosk((j/(n-1)-.5)*w*1.02,0,w*.51,s*.92);q.forEach(g=>k.push(g.rotateY(t).translate(0,y,0)))}}
-    const p=[];for(let i=0;i<=12;i++){const t=i/12;p.push(new THREE.Vector2(1.95*Math.pow(1-Math.pow(t,2.2),.62)+.24,t*8.6))}k.push(paint(new THREE.LatheGeometry(p,8).rotateY(Math.PI/8).translate(0,y,0),PALE,0,.05));for(const t of four(r=>r+.785))k.push(paint(ball(.62,0,0,0).scale(1,2.6,1).translate(1.5,y+1.5,0).rotateY(t),WHITE));
-    k.push(paint(cyl(.75,.6,.35,10,y+8.5),GOLD,1),paint(ball(.42,0,y+9.2,0),GOLD,1),paint(tip(.16,1.5,y+9.4),GOLD,1));for(const s of [-1,1])k.push(...beast(2,s*2.2,0,10.2));a.push(...shift(k,0,0,-4))}
+  // Krishna Mandir: dark weathered stone from the ground to the top, three open storeys ringed with little pavilions, a ribbed spire, and 21 golden pinnacles: 8, 8, 4 and the one on top
+  const ROCK='#a08d77',EDGE='#b9a68d',DEEP='#6e5f55',WORN='#8f7e6b';
+  {const k=[];let y=0;for(let i=0;i<4;i++){const q=17-i*1.7;k.push(paint(box(q,.62,q,0,y),i%2?WORN:ROCK,0,.12),paint(box(q+.25,.18,q+.25,0,y+.62),EDGE,0,.08));y+=.8}
+    for(let i=0;i<6;i++)k.push(paint(box(3.4,3.2*(6-i)/6-.03,.5,0,0,5.95+.5*i+.25),i%2?EDGE:ROCK,0,.06));
+    for(const [w,h,n,s] of [[10.6,4.0,2,1.25],[8.0,3.3,2,1.1],[5.8,2.8,1,.95]]){k.push(paint(box(w*.62,h,w*.62,0,y),DEEP,0,.1));
+      for(const t of four(r=>r)){const c=Math.round(w/1.7);for(let j=0;j<c;j++){const x=(j-(c-1)/2)*w*.94/(c-1||1);k.push(paint(cyl(.17,.2,h*.7,6,y+.16).translate(x,0,w*.47).rotateY(t),EDGE),paint(box(.5,.18,.5,x,y,w*.47).rotateY(t),ROCK),paint(box(.62,.2,.5,x,y+h*.76,w*.47).rotateY(t),ROCK))}
+        k.push(paint(box(w*.2,h*.62,.16,0,y+.1,w*.315).rotateY(t),EDGE),paint(box(w*.12,h*.5,.22,0,y+.1,w*.315).rotateY(t),LIT));
+        // the carved frieze under each ledge: the Mahabharata and the Ramayana, from here a row of small figures
+        const m=Math.round(w*1.9);for(let j=0;j<m;j++)k.push(paint(box(w*.62/m,h*.09,.16,(j-(m-1)/2)*w*1.1/m,y+h*.885,w*.56).rotateY(t),j%3?EDGE:DEEP))}
+      k.push(paint(box(w*1.12,h*.16,w*1.12,0,y+h*.86),WORN,0,.08),paint(box(w*1.2,.2,w*1.2,0,y+h*1.0),EDGE,0,.06));y+=h+.1;
+      for(const t of four(r=>r))for(let j=0;j<n;j++){const q=kiosk((j/2-.5)*w*1.02,0,w*.51,s*.92,j?EDGE:ROCK,1.7);q.forEach(g=>k.push(g.rotateY(t).translate(0,y,0)))}}
+    // the spire: a square tower bending inwards, a broad rib up the middle of each side, cut across by ledges
+    const H=8.8,r=t=>1.9*Math.pow(1-Math.pow(t,2.1),.7)+.3,N=11;for(let i=0;i<N;i++){const t=i/N,u=(i+1)/N,h=H/N,A=r(t),B=r(u),tier=(p,q,c,ry=0)=>paint(new THREE.CylinderGeometry(q*Math.SQRT2,p*Math.SQRT2,h*.86,4).rotateY(Math.PI/4+ry).translate(0,y+h*(i+.43),0),c,0,.1);
+      k.push(tier(A*.86,B*.86,i%2?ROCK:WORN));for(const v of [0,1])k.push(paint(new THREE.CylinderGeometry(B*Math.SQRT2,A*Math.SQRT2,h*.86,4).rotateY(Math.PI/4).scale(v?1.04:.5,1,v?.5:1.04).translate(0,y+h*(i+.43),0),EDGE,0,.1));
+      k.push(paint(box(B*1.94,h*.16,B*1.94,0,y+h*(i+.85)),DEEP,0,.06))}
+    // four half towers lean on its foot
+    for(const t of four(r=>r)){k.push(paint(box(1.5,1.5,.9,0,y,1.9).rotateY(t),ROCK,0,.08),paint(ball(.72,0,0,0,8,6).scale(1,1.9,.75).translate(0,y+1.6,1.95).rotateY(t),EDGE,0,.08),paint(box(.6,.95,.2,0,y+.15,2.32).rotateY(t),DEEP))}
+    k.push(paint(cyl(.86,.86,.34,12,y+H),EDGE),paint(cyl(.5,.62,.3,10,y+H+.34),GOLD,1),paint(ball(.42,0,y+H+.95,0),GOLD,1),paint(tip(.16,1.5,y+H+1.2),GOLD,1));for(const s of [-1,1])k.push(...beast(2,s*2.6,0,10.2,EDGE,ROCK));a.push(...shift(k,0,0,-4))}
   a.push(...shift(temple({tiers:3,w:6.8,steps:3,gold:true}).a,-20,0,-10,.1),...shift(temple({tiers:2,w:6.2,steps:3}).a,-21,0,11,.14),...shift(temple({tiers:2,w:4.2,steps:2,sh:.45}).a,-11,0,20));
   // the palace: long brick front with one golden window and a gilded gate
   {const L=44,X=25;a.push(paint(box(8,8.4,L,X,0,-3),BRICK,.1,.06),paint(box(8.5,1,L+.5,X,0,-3),STONE),paint(gable(L+2,11.4,3.6,8.4).rotateY(Math.PI/2).translate(X,0,-3),TILE,.25,.06));
     for(let i=0;i<13;i++){const z=-3+(i-6)*3.25,m=i===6,d=i===3||i===9;a.push(paint(box(.3,m?2.9:2.2,m?2.6:1.9,X-4.05,m?4.9:5.2,z),m?GOLD:TIMBER,m?1:0),paint(box(.4,m?1.9:1.4,m?1.5:1.0,X-4.08,m?5.4:5.6,z),m||i%3===1?LIT:DARK),paint(box(.3,d?3.2:1.7,d?2.2:1.5,X-4.05,d?.9:1.9,z),i===9?GOLD:TIMBER,i===9?1:0),paint(box(.4,d?2.6:1.0,d?1.3:.8,X-4.08,d?.9:2.2,z),i%4===2?LIT:DARK),paint(beam(V(X-4.1,7.2,z+1.6),V(X-5.5,8.4,z+1.6),.18),'#8f3b2a'))}
     a.push(...shift(temple({tiers:3,w:6.4,steps:1,sh:.3,sw:.1,first:.5}).a,X,9.8,-16))}
-  a.push(...pillar(9,12,8),...kiosk(-6,0,13,1.3),...crowd(40,28,(x,z)=>x>18||Math.hypot(x,z+4)<13||Math.hypot(x+20,z+10)<10||Math.hypot(x+21,z-11)<9||Math.hypot(x+11,z-20)<6),...flock(50,4,19,6));
+  a.push(...pillar(9,12,8,ROCK),...kiosk(-6,0,13,1.3,ROCK),...crowd(40,28,(x,z)=>x>18||Math.hypot(x,z+4)<13||Math.hypot(x+20,z+10)<10||Math.hypot(x+21,z-11)<9||Math.hypot(x+11,z-20)<6),...flock(50,4,19,6));
   return merge(a)}
 
 export function nyatapola(){seed(23);const a=paving(GROUND.nyatapola.r,'#b06f52','#bf8464');
