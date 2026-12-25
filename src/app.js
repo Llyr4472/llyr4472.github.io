@@ -1,6 +1,6 @@
 // Captions, the Places list and the paper sheets. The pages themselves are ordinary HTML; this only makes moving between them feel like one place.
 import {stand} from './stand.js';
-import './style.css';
+import './style.css';import './touch.css';import {feel} from './touch.js';
 const root=document.documentElement,$=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const spots=[...document.querySelectorAll('[data-place]')],places=$('#places'),links=[...places.querySelectorAll('[data-fly]')],sheet=$('#sheet'),page=sheet.querySelector('.page'),scroller=sheet.querySelector('.scroll'),HOME=document.title;
 const PAGES=new Set(['/work/','/projects/','/credentials/','/writing/','/contact/','/about/','/credits/']);
@@ -12,7 +12,7 @@ function follow(t){if(calm)return;const x=Math.min(1,Math.max(0,(t-.0008)/.11)),
   // size falls evenly to the eye, and the path is the straight line that size change draws
   const s=span.k**(1-e),m=(s-1)/(span.k-1);big.style.opacity='0';tab.style.cssText='opacity:1;visibility:visible;--e:'+(e*e).toFixed(3)+';transform:translate('+(span.x*m).toFixed(2)+'px,'+(span.y*m).toFixed(2)+'px) scale('+s.toFixed(4)+')'}
 addEventListener('resize',forget);document.fonts?.ready.then(forget);addEventListener('pagehide',()=>{try{sessionStorage.y=scrollY}catch{}});
-const show=i=>{if(i===here)return;here=i;root.classList.toggle('begin',!i);spots.forEach((s,k)=>s.classList.toggle('on',k===i));links.forEach((a,k)=>k===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
+const show=i=>{if(i===here)return;here=i;root.classList.toggle('begin',!i);spots.forEach((s,k)=>s.classList.toggle('on',k===i));spots[i]?.classList.add('up');links.forEach((a,k)=>k===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
 // without the valley the same sections read as a normal page
 function plain(){if(gone)return;gone=true;$('#still')?.remove();const at=Math.max(0,here);world=null;atRest();root.classList.remove('world','lit','live','begin');if(sheet.open){location.reload();return}if(at)spots[at].scrollIntoView()}
 async function fly(i,focus){places.open=false;if(!world){spots[i].scrollIntoView();return}history.replaceState(history.state,'',i?'#'+spots[i].id:location.pathname);const me=++flights;await world.flyTo(i);if(focus&&me===flights)spots[i].querySelector('h1,h2').focus({preventScroll:true})}
@@ -39,6 +39,7 @@ function shut(){ticket++;if(!root.classList.contains('open'))return;root.classLi
   // after a flight between pages you are somewhere new: say so in the address and put the keyboard there
   if(moved>=0&&!PAGES.has(location.pathname)){history.replaceState(history.state,'',moved?'#'+spots[moved].id:location.pathname);spots[moved].querySelector('h1,h2').focus({preventScroll:true});moved=-1}quiet=false;if(homeward){homeward=false;fly(0,true)}}
 const leave=()=>{if(leaving)return;leaving=true;history.state?.deep?history.go(-history.state.deep):location.assign('/')};addEventListener('pageshow',()=>{leaving=false});
+const hand=feel({spots,links,fly,leave,sheet,scroller,live:()=>!!world});
 // the home tab: put the paper away if there is one, then fly back to the arrival
 for(const a of document.querySelectorAll('[data-home]'))a.addEventListener('click',e=>{if(!world||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();if(sheet.open){homeward=true;leave()}else fly(0,true)});
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(!world||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!inside(a))return;e.preventDefault();places.open=false;open(a.href,true)});
@@ -49,7 +50,8 @@ addEventListener('popstate',()=>{leaving=false;if(PAGES.has(location.pathname)){
 if(root.classList.contains('world')){
   // coming back from a refreshed sheet: return to where the reader was
   if(history.scrollRestoration==='manual'){if(history.state?.y!=null)scrollTo(0,history.state.y);addEventListener('load',()=>setTimeout(()=>{history.scrollRestoration='auto'},300))}
+  const idle=window.requestIdleCallback||(f=>setTimeout(f,60)),up=k=>{if(spots[k]){spots[k].classList.add('up');idle(()=>up(k+1))}};idle(()=>up(0));
   // the paintings answer at once, and the valley takes over when it is ready. If it never is, the paintings stay
   const y=scrollY,hash=spots.findIndex(s=>'#'+s.id===location.hash),from=hash>0&&y<40?hash:Math.round(Math.min(1,y/Math.max(1,root.scrollHeight-innerHeight))*(spots.length-1));
-  if(from!==window.__still.at)window.__still(from);const paint=world=stand({canvas:$('#c'),start:from,show});
-  import('./world/index.js').then(m=>m.createWorld({canvas:$('#c'),where:paint.where,cover:paint.cover,onPlace:(i,d,t)=>{if(gone||world===paint)return;show(d<.24?i:-1);follow(t)},onLit:()=>{if(gone)return;root.classList.add('live','lit');$('#still')?.remove()},onLost:plain})).then(w=>{if(gone){w.hold(true);return}world=w;if(paint.held)w.hold(true)}).catch(e=>{console.warn('The valley could not be drawn here:',e.message);plain()})}
+  if(from!==window.__still.at)window.__still(from);const paint=world=stand({canvas:$('#c'),start:from,show:i=>{show(i);hand.moved(i/(spots.length-1))}});
+  import('./world/index.js').then(m=>m.createWorld({canvas:$('#c'),shown:paint.progress,where:paint.where,cover:paint.cover,onPlace:(i,d,t)=>{if(gone||world===paint)return;show(d<.24?i:-1);follow(t);hand.moved(t)},onLit:()=>{if(gone)return;root.classList.add('live','lit');$('#still')?.remove()},onLost:plain})).then(w=>{if(gone){w.hold(true);return}world=w;if(paint.held)w.hold(true)}).catch(e=>{console.warn('The valley could not be drawn here:',e.message);plain()})}

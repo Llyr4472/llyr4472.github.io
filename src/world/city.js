@@ -34,6 +34,6 @@ export function plan({hAt,ground,street}){
   const own=(x,z,id)=>{const a=site[id][0]-x,b=site[id][1]-z,m=a*a+b*b;for(let i=0;i<site.length;i++){const q=site[i],u=q[0]-x,v=q[1]-z,d=u*u+v*v;if(d<m||(d===m&&i<id))return false}return true};   // is this district the nearest one?
   const town=(x,z)=>{let m=-Infinity;for(let i=0;i<TOWNS.length;i++){const t=TOWNS[i],a=x-t[0],b=z-t[1],v=1-(a*a+b*b)/(t[2]*t[2]);if(v>m)m=v}return m};
   const fill=(x,z)=>town(x,z)+.22*Math.sin(x*.047+z*.021)*Math.cos(z*.053-x*.017)+.12*Math.sin(x*.13)*Math.sin(z*.11);
-  site.forEach(([x0,z0,a],id)=>{const c=Math.cos(a),n=Math.sin(a);for(let v=-78,k=0;v<78;v+=k++%2?7.4:3.7)for(let u=-78;u<78;){const w=2.5+rnd()*2.1,m=u+w/2,x=x0+m*c+v*n,z=z0-m*n+v*c;u+=w+.05;const f=fill(x,z),q=rnd();if(((m+200)%31)<3.2||f<.16+q*.3||!own(x,z,id))continue;put(x,z,w,3.6,2+(rnd()*2.4|0)+(rnd()<.10?2:0),a+(k%2?0:Math.PI),rnd()<.42?0:1)}});
+  site.forEach(([x0,z0,a],id)=>{const c=Math.cos(a),n=Math.sin(a);for(let v=-78,k=0;v<78;v+=k++%2?7.4:3.7)for(let u=-78;u<78;){const w=2.5+rnd()*2.1,m=u+w/2,x=x0+m*c+v*n,z=z0-m*n+v*c;u+=w+.05;const q=rnd();if(((m+200)%31)<3.2||fill(x,z)<.16+q*.3||!own(x,z,id))continue;put(x,z,w,3.6,2+(rnd()*2.4|0)+(rnd()<.10?2:0),a+(k%2?0:Math.PI),rnd()<.42?0:1)}});
   return {houses,taken:(x,z,m=1.6)=>{for(let a=-m;a<=m;a+=.8)for(let b=-m;b<=m;b+=.8)if(used[key(x+a,z+b)])return true;return bad(x,z)}};
 }

@@ -25,6 +25,9 @@ html.world{background:#4d7c9c linear-gradient(#22507f,#6f9cae 46%,#8fa3a0 58%,#8
 .world .home main{position:relative;height:calc(6*var(--leg) + 100vh);height:calc(6*var(--leg) + 100lvh)}.world [data-place]{position:absolute;left:0;width:100%;height:1px;top:calc(var(--leg)*var(--i))}
 #arrival{--i:0}#swayambhu{--i:1}#durbar{--i:2}#patan{--i:3}#nyatapola{--i:4}#boudha{--i:5}#dharahara{--i:6}
 .world [data-place]>picture{display:none}
+/* captions out of sight are laid out one at a time once the page is up (app.js), so the first picture does not wait for them */
+.world [data-place]:not(.on,.up) .slip{content-visibility:hidden}
+
 .world .name,.world .slip,.world .hint{position:fixed;z-index:2;opacity:0;pointer-events:none;transition:opacity .45s ease,transform .6s cubic-bezier(.2,.7,.2,1)}.world .on .name,.world .on .slip,.world .on .hint{opacity:1;transform:none;pointer-events:auto}
 .name{text-align:center;color:var(--ink)}.world .name{left:50%;top:max(4.5vh,env(safe-area-inset-top));width:min(92vw,46rem);margin-left:calc(min(92vw,46rem)/-2);color:#fbf1da}
 .name h1{white-space:nowrap;font-size:clamp(3rem,min(6.4vw,11.5vh),6.6rem);line-height:.98;letter-spacing:-.015em}.aka{font-size:1.25rem;margin-top:.1em}.role{font-size:1.2rem;line-height:1.4;margin-top:.45em;text-wrap:balance}
