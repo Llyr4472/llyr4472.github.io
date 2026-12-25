@@ -334,7 +334,7 @@ if(SHOT||FIX!==null){if(SHOT)await whole();pose({at:0,far:Q.has('arrive')});awai
 else for(;;){const s=await where();if(s.at)await whole();if(dirty){dirty=false;size()}pose(s);await drawn();if(!dirty&&await cover(s)&&!dirty)break}
 if(!arr)light();
 let half=false,odd=0;const beat=pulse();
-function loop(now){listen(now);half=coarse&&P.every===1&&!arr&&!fly&&time-lastMove>6&&Math.abs(clamp(scrollY/range)-prog)<.002;if(half&&(odd^=1))return;if(!half&&P.every>1&&++nth%P.every)return;if(born===null){born=now;prev=now}const raw=(now-prev)/1000;prev=now;const dt=beat(raw);const age=(now-born)/1000;
+function loop(now){listen(now);half=coarse&&P.every===1&&!arr&&!fly&&time-lastMove>(P.period<9.5?1.5:6)&&Math.abs(clamp(scrollY/range)-prog)<.002;if(half&&(odd^=1))return;if(!half&&P.every>1&&++nth%P.every)return;if(born===null){born=now;prev=now}const raw=(now-prev)/1000;prev=now;const dt=beat(raw);const age=(now-born)/1000;
  wake=ss(0,1.6,age);
  if(!lit){smooth=raw<.045?smooth+1:0;if(smooth>5||age>1.2)light()}   // come alive only once frames arrive evenly
  if(P.room&&!fly&&time-lastMove>4){P.rise(now);if(P.level<top){top=P.level;dirty=true}else fit()}if(dirty){dirty=false;size()}step(calm?dt*.35:dt);draw();if(lit)ahead();if(fly&&fly.t>=1){const d=fly.done;fly=null;d()}

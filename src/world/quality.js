@@ -22,7 +22,7 @@ export function pace({L,level=0,every=1,coarse=false}){
   // ms: since the frame drawn before; tick: the shortest wait between two calls of the screen lately; now: the clock. True when level or every changed
   p.feed=(ms,tick,now)=>{if(skip){skip--;return false}win.push(ms);span+=ms;if(span<520||win.length<8)return false;
     const m=mid(win.sort((a,b)=>a-b));win=[];span=0;p.last=m;if(tick>3&&tick<p.period*.85)p.period=tick;
-    if(coarse&&p.period<9.5&&p.every===1){p.every=2;reset();return true}   // a phone at 120 a second only gets hot: 60 is plenty
+    if(coarse&&p.period<9.5&&p.every===1&&m>p.period*1.25){p.every=2;reset();return true}   // a phone with a fast screen gets every picture of it, unless it cannot keep up: then an even 60 is smoother than an uneven 90
     const goal=Math.max(p.period*p.every,16.7),over=m/goal;
     if(was){   // the last step down: did it help?
       if(m>was.m*.93){if(over>1.25&&++tries<2&&p.level<L.length-1){p.level=L.length-1;reset();return true}
