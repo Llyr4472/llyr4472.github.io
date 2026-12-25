@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import {COMMON} from './glsl.js'; import {noiseTex,eyesTex,domeTex,cloudTex,rnd,seed} from './textures.js'; import * as B from './build.js'; import * as S from './places.js'; import {PLACES,STOPS,pathAt,nearest,dayAt,follow,HAND,FINGER,hand,settle,raise} from './path.js'; import {plan,RIVERS,ROADS,BRIDGES,POND} from './city.js'; import {DOM,HILL,VN,HW,HH,HX,HZ,HZ0,unpack,valley,himalaya,facing} from './land.js'; import V_ from './valley.bin?url'; import H_ from './himal.bin?url'; import {mistMap} from './mist.js'; import * as QU from './quality.js'; import {lean,outside,leaves,above} from './lean.js'; import {FXAAShader} from 'three/addons/shaders/FXAAShader.js';
+import * as THREE from 'three'; import {COMMON} from './glsl.js'; import {noiseTex,eyesTex,domeTex,cloudTex,rnd,seed} from './textures.js'; import * as B from './build.js'; import * as S from './places.js'; import {PLACES,STOPS,pathAt,nearest,dayAt,follow,HAND,FINGER,hand,settle,raise} from './path.js'; import {plan,RIVERS,ROADS,BRIDGES,POND} from './city.js'; import {DOM,HILL,VN,HW,HH,HX,HZ,HZ0,unpack,valley,himalaya,facing} from './land.js'; import V_ from './valley.bin?url'; import H_ from './himal.bin?url'; import {mistMap} from './mist.js'; import * as QU from './quality.js'; import {lean,coarser,outside,leaves,above} from './lean.js'; import {FXAAShader} from 'three/addons/shaders/FXAAShader.js';
 THREE.ColorManagement.enabled=false;
 // Draws the valley into a canvas and follows the page scroll. Rejects when the device cannot draw it.
 export async function createWorld({canvas,intro=true,onPlace=()=>{},onLit=()=>{},onLost=()=>{},onFirst=()=>{},built=async()=>{},go=null,pause=()=>{}}){
@@ -40,11 +40,13 @@ const normals=(...a)=>{const t=new THREE.DataTexture(facing(...a),a[1],a[2]);t.m
 // a sheet of land is built row by row from the far side. The camera always looks north, so its triangles are turned round: what hides is painted before what is hidden
 const nearFirst=g=>{const a=g.index.array,n=a.length;for(let i=0,j=n-3;i<j;i+=3,j-=3)for(let k=0;k<3;k++){const t=a[i+k];a[i+k]=a[j+k];a[j+k]=t}return g};
 const far=[];const near=(o,x,z,reach,from=0)=>{o.frustumCulled=true;far.push({o,x,z,reach,from});return o};
-const TREES=coarse?170:210,HOUSES=coarse?190:330;   // beyond this a lighter shape stands in
+const TREES=coarse?150:190,HOUSES=coarse?190:330;   // beyond this a lighter shape stands in
 // the same trees or houses with a lighter shape, seen from further off
 // The camera always looks north, so what stands further south is in front. Painting that first saves painting what it hides.
 const southFirst=(o,z)=>{if(z!==undefined)o.renderOrder=3-z/400;const n=o.count,A=o.instanceMatrix.array,C=o.instanceColor?.array,a=A.slice(),c=C?.slice();[...Array(n).keys()].sort((i,j)=>a[j*16+14]-a[i*16+14]).forEach((i,k)=>{A.set(a.subarray(i*16,i*16+16),k*16);if(C)C.set(c.subarray(i*3,i*3+3),k*3)});return o};
-const lighter=[],swap=(o,g,x,z,reach,at)=>{near(o,x,z,at);lighter.push(()=>{const l=new THREE.InstancedMesh(g(),o.material,o.count);l.instanceMatrix=o.instanceMatrix;l.instanceColor=o.instanceColor;l.renderOrder=o.renderOrder;scene.add(l);near(l,x,z,reach,at)})};
+// some of a group of things as a group of their own, so that it can be left out or drawn lighter by itself
+const part=(all,ok)=>{const M=new THREE.Matrix4(),c=new THREE.Color(),own=[];for(let i=0;i<all.count;i++){all.getMatrixAt(i,M);if(ok(M.elements[12],M.elements[14]))own.push(i)}const o=new THREE.InstancedMesh(all.geometry,all.material,own.length);own.forEach((i,k)=>{all.getMatrixAt(i,M);o.setMatrixAt(k,M);all.getColorAt(i,c);o.setColorAt(k,c)});scene.add(o);return southFirst(o)};
+const lighter=[],swap=(o,g,x,z,reach,at)=>{near(o,x,z,at);lighter.push(()=>{const l=o.isInstancedMesh?new THREE.InstancedMesh(g(),o.material,o.count):new THREE.Mesh(g(),o.material);l.position.copy(o.position);if(o.isInstancedMesh){l.instanceMatrix=o.instanceMatrix;l.instanceColor=o.instanceColor}l.renderOrder=o.renderOrder;scene.add(l);near(l,x,z,reach,at)})};
    // drawn only when in view and within reach
 await breathe();
 {const s=coarse?130:220,c=DOM/s,PR=118,landMat=mat(`varying vec3 vW;void main(){vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,`varying vec3 vW;uniform sampler2D uN,uG;
@@ -203,7 +205,7 @@ await breathe();
 at(B.shikhara(),19.5,-10,.86);at(B.shikhara(),19.5,10,.86);at(B.pagoda(2,4.2,true),-16,-15.5,1);at(B.pagoda(1,4,false),-20,9,1,.2);
 // the valley's real neighbours, at their real bearings
 await breathe();
-const P1=kind(1);for(const p of PLACES)if(S[p.id])near(add(S[p.id](),P1,p.at[0],S.GROUND[p.id].y,p.at[1]),...p.at,900).renderOrder=2.9-p.at[1]/400;
+const P1=kind(1);for(const p of PLACES)if(S[p.id]){const o=add(S[p.id](),P1,p.at[0],S.GROUND[p.id].y,p.at[1]);o.renderOrder=2.9-p.at[1]/400;swap(o,()=>coarser(o.geometry,coarse?.45:.4),...p.at,900,coarse?210:330)}
 await breathe();
 at(B.pagoda(2,10,true),370,40,1.15);                                                                // Pashupatinath
 {const [x,z]=PLACES[4].at,y=S.GROUND.boudha.y+S.DOME.y,o=add(dm,kind(0,{defines:{MAP:1},uniforms:{uTurns:{value:3},uMap:{value:domeTex()}}}),x,y,z);o.scale.setScalar(S.DOME.s);const q=add(hk,kind(0,{front:1,defines:{MAP:1},uniforms:{uTurns:{value:1},uMap:{value:eyesTex()}}}),x,y,z);q.scale.setScalar(S.DOME.s)} // Boudha's dome and eyes
@@ -214,7 +216,7 @@ seed(5);
 const leafy=(d,lite,plain)=>lean(B.tree(d,lite,plain),{keep:leaves(B.balls(d,lite)),back:1e9});
 const TG=['#2f7a63','#3f8f6c','#62a377','#24616a','#8eb06a','#3b7f78'];
 await breathe();
-{const l=[];let k=0;while(l.length<(coarse?540:860)&&k++<9000){const a=rnd()*6.283,r=27.5+Math.pow(rnd(),.8)*60,x=Math.cos(a)*r,z=Math.sin(a)*r;if(x>0&&Math.abs(z)<3.6)continue;const y=hAt(x,z);if(y<3)continue;if(z>0&&r<33&&Math.abs(x)<16)continue;l.push([x,y-.3,z,(1.5+rnd()*1.9)*(coarse?1.18:1),undefined,rnd()*6])}swap(southFirst(inst(leafy(true,coarse),kind(2,{front:1}),l,TG)),()=>leafy(true,true,true),0,0,1e9,TREES)}
+{const l=[];let k=0;while(l.length<(coarse?540:860)&&k++<9000){const a=rnd()*6.283,r=27.5+Math.pow(rnd(),.8)*60,x=Math.cos(a)*r,z=Math.sin(a)*r;if(x>0&&Math.abs(z)<3.6)continue;const y=hAt(x,z);if(y<3)continue;if(z>0&&r<33&&Math.abs(x)<16)continue;l.push([x,y-.3,z,(1.5+rnd()*1.9)*(coarse?1.18:1),undefined,rnd()*6])}const all=inst(leafy(true,coarse),kind(2,{front:1}),l,TG);scene.remove(all);let far;for(const n of [1,-1])for(const e of [1,-1])swap(part(all,(x,z)=>z*n>0&&x*e>0),()=>far??=leafy(true,true,true),40*e,40*n,1e9,TREES);all.dispose()}
 await breathe();
 {const patch=(y,x,z)=>y>13&&y<95&&U.uNoise.value.image.data[(((z*.6)&255)*256+((x*.6)&255))*4]>=122,far1=leafy(false,true),near1=coarse?far1:leafy(false,false),m=kind(2,{front:1}),grove=(x0,z0,R,n,ok,s,reach,g=far1)=>{const l=[];let k=0;while(l.length<n&&k++<n*30){const a=rnd()*6.283,r=Math.sqrt(rnd())*R,x=x0+Math.cos(a)*r,z=z0+Math.sin(a)*r;if(Math.hypot(x,z)<88||(ok!==patch&&city.taken(x,z))||Math.max(Math.abs(x),Math.abs(z))>700)continue;const y=hAt(x,z);if(!ok(y,x,z))continue;l.push([x,y-.5,z,s+rnd()*s*1.4])}if(l.length)near(southFirst(inst(g,m,l,TG),z0),x0,z0,reach)};
  for(const p of PLACES)grove(...p.at,165,coarse?95:240,y=>y>-1,1.5,480,near1);
@@ -229,7 +231,7 @@ at(S.pokhari(),POND.x,POND.z,1);for(const b of BRIDGES){const o=add(S.bridge(b.l
 // market stalls along the street into each square
 await breathe();
 {seed(63);const l=[];for(const p of PLACES){const q=S.GROUND[p.id];if(!q)continue;for(const s of [-1,1])for(let z=q.r+3;z<S.STREET-2;z+=3.1+rnd()*1.3){if(rnd()<.14)continue;l.push([p.at[0]+s*(7.7+rnd()*.5),q.y-.05,p.at[1]+z,.9+rnd()*.2,undefined,-s*Math.PI/2+(rnd()-.5)*.16]);if(rnd()<.6)l.push([p.at[0]+s*(11.4+rnd()),hAt(p.at[0]+s*11.4,p.at[1]+z)-.05,p.at[1]+z+1,.9+rnd()*.2,undefined,s*Math.PI/2+(rnd()-.5)*.2])}}const g=lean(B.stall(),{keep:above,back:1e9}),all=inst(g,P1,l,['#c43b29','#e8b53c','#2f67a8','#2f8a62','#f1e8d6','#c2477a','#d9773c']);scene.remove(all);
- for(const p of PLACES){const own=l.map((e,i)=>i).filter(i=>PLACES.every(q=>q===p||Math.hypot(l[i][0]-p.at[0],l[i][2]-p.at[1])<=Math.hypot(l[i][0]-q.at[0],l[i][2]-q.at[1])));if(!own.length)continue;const o=new THREE.InstancedMesh(g,P1,own.length),M=new THREE.Matrix4(),c=new THREE.Color();own.forEach((i,k)=>{all.getMatrixAt(i,M);o.setMatrixAt(k,M);all.getColorAt(i,c);o.setColorAt(k,c)});scene.add(o);near(southFirst(o),...p.at,620)}all.dispose()}
+ let plain;const whose=(x,z)=>PLACES.reduce((a,p)=>Math.hypot(x-p.at[0],z-p.at[1])<Math.hypot(x-a.at[0],z-a.at[1])?p:a);for(const p of PLACES)if(S.GROUND[p.id])swap(part(all,(x,z)=>whose(x,z)===p),()=>plain??=coarser(g,.55),...p.at,620,coarse?210:330);all.dispose()}
 // people out walking, clockwise round the stupas
 await breathe();
 {seed(61);const g0=lean(B.walker(),{keep:above,back:1e9}),m=kind(3,{front:1}),C=['#b8352a','#e7b24a','#f0e6d2','#2f5f8f','#7c2f4a','#d9773c','#3f7a5e','#8d2f3c'];for(const p of PLACES){const kora=p.id==='swayambhu'||p.id==='boudha',W=S.WALKS[p.id]||[[0,0,15.7,15.7],[0,0,16.6,16.6]],n=kora?(coarse?12:20):(coarse?6:10),l=[];for(const w of W)for(let i=0;i<n;i++)l.push([w,(i+rnd()*.8)/n*6.283,(kora||rnd()<.5?1:-1)*(.9+rnd()*.5)/Math.max(w[2],w[3])]);
@@ -278,24 +280,30 @@ const sim=pass(`uniform sampler2D t;uniform vec2 uWC,uShift;uniform vec4 uSeg;un
 
 const haze=mistMap(coarse,COMMON,{uTime:U.uTime,uDay:U.uDay,uNoise:U.uNoise,uWind:U.uWind,uWC:U.uWC,uClear:U.uClear},cam);U.uFog.value=haze.texture;
 // ───────── ink and paper
-let main;const fin=pass(`uniform sampler2D tC,tD,uNoise;uniform vec2 uRes,uView,uFit;uniform float uW,uDay,uTime;
+const ONE=coarse&&Q.has('one');
+let main;const fin=pass(`${ONE?'\n#define ONE':''}
+uniform sampler2D tC,tD,uNoise;uniform vec2 uRes,uView,uFit;uniform float uW,uDay,uTime;
 float z(vec2 u){return textureLod(tD,min(u,uFit-.5/uRes),0.).r;}
 void main(){vec4 n=texture2D(uNoise,v*uView/uW/620.);vec4 n2=texture2D(uNoise,v*uView/uW/190.);vec2 at=v*uFit;
  vec2 wob=(n2.rg-.5)*1.1*uW/uRes;vec2 u=at+wob;vec2 p=uW*(.62+.55*n.r)/uRes;float c=z(u),i=max(1.-c,1.2e-4);
  vec2 ex=vec2(p.x,0.),ey=vec2(0.,p.y);float z1=z(u+ex),z2=z(u-ex),z3=z(u+ey),z4=z(u-ey);float e=(abs(z1+z2-2.*c)+abs(z3+z4-2.*c))/i;
  vec2 nu=u;float nz=c;if(z1<nz){nz=z1;nu=u+ex;}if(z2<nz){nz=z2;nu=u-ex;}if(z3<nz){nz=z3;nu=u+ey;}if(z4<nz){nz=z4;nu=u-ey;}float solid=textureLod(tC,nu,0.).a;
  float dist=1.5/i;float ink=smoothstep(.028,.11,e)*(mix(1.,.26,smoothstep(80.,400.,dist))+.16*smoothstep(900.,1500.,dist))*step(c,.99999)*smoothstep(.5,.97,solid);ink*=.62+.5*n2.r;
- vec3 col=textureLod(tC,at,0.).rgb;col=mix(col,mix(vec3(.10,.115,.21),vec3(.24,.33,.50),smoothstep(100.,900.,dist)),clamp(ink,0.,1.)*.86);
+ vec3 col=textureLod(tC,at,0.).rgb;
+#ifdef ONE
+ if(e>.012){vec2 h=.62/uRes;vec2 m=uFit-.5/uRes;col=col*.36+(textureLod(tC,min(at+h,m),0.).rgb+textureLod(tC,at-h,0.).rgb+textureLod(tC,min(at+vec2(h.x,-h.y),m),0.).rgb+textureLod(tC,min(at+vec2(-h.x,h.y),m),0.).rgb)*.16;}
+#endif
+ col=mix(col,mix(vec3(.10,.115,.21),vec3(.24,.33,.50),smoothstep(100.,900.,dist)),clamp(ink,0.,1.)*.86);
  float fibre=(n2.b-.5)*.05+(n.r-.5)*.035;col*=1.+fibre;
  vec2 q=v-.5;col*=1.-dot(q,q)*.20;col=mix(col,col*col*(3.-2.*col),.16);
  gl_FragColor=vec4(col,1.);}`,{tC:{value:null},tD:{value:null},uNoise:U.uNoise,uRes:{value:new THREE.Vector2()},uView:{value:new THREE.Vector2()},uFit:{value:new THREE.Vector2(1,1)},uW:{value:1},uDay:U.uDay,uTime:U.uTime});
 const fx=pass('uniform vec2 uFit;'+FXAAShader.fragmentShader.replace('texture( tex2D, uv )','textureLod( tex2D, uv, 0.0 )').replace('varying vec2 vUv;','').replaceAll('vUv','(v*uFit)'),{tDiffuse:{value:null},resolution:{value:new THREE.Vector2()},uFit:fin.u.uFit});let post;
 // Sharpness (see quality.js). The sheets are cut once, at the sharpest level in use; a softer level just draws on a smaller part of them, so changing it never makes the picture stop.
-const LV=QU.levels(coarse,devicePixelRatio);let top=QU.first(coarse,LV),P=QU.pace({L:LV,level:top,coarse}),dpr=LV[top],vw=innerWidth,vh=innerHeight,range=1,dirty=false;
+const LV=QU.levels(coarse,devicePixelRatio);let top=Q.has('sharp')?LV.reduce((a,x,i)=>Math.abs(x-Q.get('sharp'))<Math.abs(LV[a]-Q.get('sharp'))?i:a,0):QU.first(coarse,LV),P=QU.pace({L:LV,level:top,coarse}),dpr=LV[top],vw=innerWidth,vh=innerHeight,range=1,dirty=false;
 function fit(){dpr=LV[P.level];const w=main.width,h=main.height,k=dpr/LV[top],a=Math.round(w*k),b=Math.round(h*k);for(const t of [main,post]){t.viewport.set(0,0,a,b);t.scissor.set(0,0,a,b);t.scissorTest=k<1}fin.u.uView.value.set(a,b);fin.u.uFit.value.set(a/w,b/h);fin.u.uW.value=Math.max(1,dpr*(coarse?.9:1));U.lampPx.value=b/2/Math.tan(cam.fov*Math.PI/360)}
-function size(){vw=canvas.clientWidth;vh=canvas.clientHeight;range=Math.max(1,document.documentElement.scrollHeight-vh);R.setPixelRatio(LV[top]);R.setSize(vw,vh,false);const w=Math.round(vw*LV[top]),h=Math.round(vh*LV[top]);main?.dispose();main?.depthTexture?.dispose();main=new THREE.WebGLRenderTarget(w,h,{samples:Q.has('ms')?+Q.get('ms'):coarse?0:4,depthTexture:new THREE.DepthTexture(w,h,THREE.UnsignedIntType),stencilBuffer:false});fin.u.tC.value=main.texture;fin.u.tD.value=main.depthTexture;fin.u.uRes.value.set(w,h);post?.dispose();post=new THREE.WebGLRenderTarget(w,h,{depthBuffer:false});fx.u.tDiffuse.value=post.texture;fx.u.resolution.value.set(1/w,1/h);cam.view=null;cam.aspect=vw/vh;cam.fov=cam.aspect<1?lerp(58,40,clamp(cam.aspect)):38;cam.updateProjectionMatrix();fit()}
+function size(){vw=canvas.clientWidth;vh=canvas.clientHeight;range=Math.max(1,document.documentElement.scrollHeight-vh);R.setPixelRatio(LV[top]);R.setSize(vw,vh,false);const w=Math.round(vw*LV[top]),h=Math.round(vh*LV[top]);main?.dispose();main?.depthTexture?.dispose();main=new THREE.WebGLRenderTarget(w,h,{samples:Q.has('ms')?+Q.get('ms'):coarse||LV[0]>=1.4?0:2,depthTexture:new THREE.DepthTexture(w,h,THREE.UnsignedIntType),stencilBuffer:false});fin.u.tC.value=main.texture;fin.u.tD.value=main.depthTexture;fin.u.uRes.value.set(w,h);post?.dispose();post=new THREE.WebGLRenderTarget(ONE?1:w,ONE?1:h,{depthBuffer:false});fx.u.tDiffuse.value=post.texture;fx.u.resolution.value.set(1/w,1/h);cam.view=null;cam.aspect=vw/vh;cam.fov=cam.aspect<1?lerp(58,40,clamp(cam.aspect)):38;cam.updateProjectionMatrix();fit()}
 // Before anyone sees the valley: time a few whole frames and settle on what this device can really do
-async function tune(){if(FIX!==null)return;const g=R.getContext(),turn=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=r;c.port2.postMessage(0)}),t0=performance.now();let best=1e9;
+async function tune(){if(FIX!==null||Q.has('sharp'))return;const g=R.getContext(),turn=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=r;c.port2.postMessage(0)}),t0=performance.now();let best=1e9;
  for(let i=0;i<4&&(i<2||performance.now()-t0<260);i++){const t=performance.now();draw();const f=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();if(!f)return;while(!g.isContextLost()&&g.getSyncParameter(f,g.SYNC_STATUS)!==g.SIGNALED&&performance.now()-t<500)await turn();g.deleteSync(f);best=Math.min(best,performance.now()-t)}
  const c=QU.choose(best,top,LV,coarse);stat.tune={ms:best,...c};P=QU.pace({L:LV,...c,coarse});if(c.level!==top){top=c.level;size();draw();await drawn()}}
 addEventListener('resize',()=>{if(canvas.clientWidth!==vw||canvas.clientHeight!==vh)dirty=true});
@@ -333,13 +341,15 @@ function step(dt){time+=dt;U.uTime.value=time;if(FIX!==null)prog=FIX;if(fly){fly
   if(!idle){const t=PV.copy(b.p).sub(ro).dot(dir);PV.copy(ro).addScaledVector(dir,t).sub(b.p).negate();const l=PV.length();const g=clamp(Math.hypot(gust.x,gust.z)/50);if(l<13)v.addScaledVector(PV.divideScalar(l+.01),(1-l/13)*g*dt*120)}
   b.p.addScaledVector(v,dt);O.position.copy(b.p);PV.copy(b.p).add(v);O.lookAt(PV);O.rotateZ(clamp(-b.s*2.2,-.6,.6));O.scale.setScalar(.82*ss(14,46,b.p.distanceTo(cam.position)));O.updateMatrix();birds.mesh.setMatrixAt(i,O.matrix)});birds.mesh.instanceMatrix.needsUpdate=true;
  for(const c of clouds){c.vx=lerp(c.vx,gust.x*.05,1-Math.exp(-dt*.8));c.ox=(c.ox+c.vx*dt*2)*Math.exp(-dt*.06);c.o.position.set(c.x+c.ox+Math.sin(time*.04+c.k)*c.s*.10,c.y+Math.sin(time*.11+c.k)*1.2,c.z);c.o.rotation.y=Math.atan2(cam.position.x-c.x,cam.position.z-c.z)}}
-const stat={};function draw(){haze.draw(R);R.setRenderTarget(main);R.setClearColor(0xeee2c8,1);R.clear();R.render(scene,cam);stat.calls=R.info.render.calls;stat.tris=R.info.render.triangles;R.setRenderTarget(post);R.render(fin.s,ortho);R.setRenderTarget(null);R.render(fx.s,ortho);stat.n=(stat.n||0)+1}
+const stat={};function draw(){haze.draw(R);R.setRenderTarget(main);R.setClearColor(0xeee2c8,1);R.clear();R.render(scene,cam);stat.calls=R.info.render.calls;stat.tris=R.info.render.triangles;if(ONE){R.setRenderTarget(null);R.render(fin.s,ortho)}else{R.setRenderTarget(post);R.render(fin.s,ortho);R.setRenderTarget(null);R.render(fx.s,ortho)}stat.n=(stat.n||0)+1}
 
 let prev=0;
 // how often the screen asks for a picture: the shorter waits of late, so one slow frame says nothing
 const asks=[];let asked=0,tick=16.7,beat=0;const listen=now=>{if(asked&&now-asked<200)asks.push(now-asked);asked=now;if(asks.length>=24){asks.sort((a,b)=>a-b);tick=asks[6];asks.length=0}};
 // paint front to back, so nothing hidden gets painted first: near things, fog, land, Himalaya, sky
 scene.children[0].renderOrder=10;himal.renderOrder=20;
+// only the clouds ever change place: the rest need not be worked out again for every picture
+for(const o of scene.children)if(!clouds.some(c=>c.o===o)){o.updateMatrix();o.updateMatrixWorld(true);o.matrixAutoUpdate=o.matrixWorldAutoUpdate=false}
 for(const t of [wa,wb]){R.setRenderTarget(t);R.setClearColor(0,0);R.clear()}size();
 if(FIX===null&&!INTRO){prog=clamp(scrollY/range);chase={x:prog,v:0,z:prog};G.jump(prog*LEGS)}   // a refresh keeps your place
 // one shadow map for the whole city, drawn once: the painted sun stands still
@@ -348,7 +358,7 @@ if(FIX===null&&!INTRO){prog=clamp(scrollY/range);chase={x:prog,v:0,z:prog};G.jum
  for(const x of [-110,790])for(const y of [-4,62])for(const z of [-190,520])v.set(x,y,z).applyMatrix4(sc.matrixWorldInverse).toArray().forEach((q,i)=>{a[i]=Math.min(a[i],q);b[i]=Math.max(b[i],q)});Object.assign(sc,{left:a[0],right:b[0],bottom:a[1],top:b[1],near:-b[2],far:-a[2]});sc.updateProjectionMatrix();
  const t=new THREE.WebGLRenderTarget(W,W/2,{format:THREE.RedFormat,depthTexture:Object.assign(new THREE.DepthTexture(W,W/2,THREE.UnsignedIntType),{compareFunction:THREE.LessEqualCompare,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter})});
  const bare=()=>{for(const o of scene.children){kept.push([o,o.material,o.visible]);const k=o.material.uniforms?.uKind?.value;if(o.material.vertexShader!==COMMON+VS||k===3||k===4){o.visible=false;continue}const d=o.material.defines.HOUSE?{HOUSE:1}:{};o.visible=true;o.material=cache[k+'|'+!!d.HOUSE]??=mat(VS,'void main(){gl_FragColor=vec4(1.);}',{side:THREE.DoubleSide,defines:d,uniforms:{uKind:{value:k}}})}},dress=()=>{for(const [o,m,s] of kept.splice(0)){o.material=m;o.visible=s}};
- R.setRenderTarget(t);send();bare();R.compile(scene,sc);dress();R.setRenderTarget(main);for(const a of [fin.s,fx.s,sim.s,haze.scene]){await breathe();R.compile(a,ortho)}
+ R.setRenderTarget(t);send();bare();R.compile(scene,sc);dress();R.setRenderTarget(main);for(const a of [fin.s,...(ONE?[]:[fx.s]),sim.s,haze.scene]){await breathe();R.compile(a,ortho)}
  await mixed();await built();
  R.setRenderTarget(t);bare();R.clear();R.render(scene,sc);dress();U.uSM.value.multiplyMatrices(sc.projectionMatrix,sc.matrixWorldInverse);U.uSS.value.set(W,W/2);U.uSh.value=t.depthTexture}
 // first what you see first. Places further off are drawn once, unseen and a little at a time, when the valley is already alive, so the first visit to each does not stall
@@ -361,7 +371,7 @@ let may=!go;go?.then(()=>{may=true});if(onFirst())arrT=-.1;if(!INTRO)light();
 let half=false,odd=0;
 function loop(now){if(!may)return;listen(now);half=coarse&&P.every===1&&!arr&&!fly&&time-lastMove>6&&Math.abs(clamp(scrollY/range)-prog)<.002;if(half&&(odd^=1))return;if(!half&&P.every>1&&++beat%P.every)return;if(born===null){born=now;prev=now}const raw=(now-prev)/1000;prev=now;const dt=Math.min(.05,Math.max(.004,raw));const age=(now-born)/1000;
  if(!lit&&may){smooth=raw<.045?smooth+1:0;if(smooth>5||age>1.2)light()}   // come alive only once frames arrive evenly
- if(P.room&&!fly&&time-lastMove>4){P.room=false;P.top=P.level=--top;P.reset();dirty=true}if(dirty){dirty=false;size()}step(calm?dt*.35:dt);draw();if(lit)ahead();if(fly&&fly.t>=1){const d=fly.done;fly=null;d()}
+ if(P.room&&!fly&&time-lastMove>4){P.rise(now);if(P.level<top){top=P.level;dirty=true}else fit()}if(dirty){dirty=false;size()}step(calm?dt*.35:dt);draw();if(lit)ahead();if(fly&&fly.t>=1){const d=fly.done;fly=null;d()}
  if(half||raw>.2)P.reset();else if(age>.6&&!Q.has('p')){window.__ms=raw*1000;if(P.feed(raw*1000,tick,now))fit()}}
 const run=()=>{const on=!held&&!document.hidden;if(on)prev=performance.now();asked=0;P.reset();R.setAnimationLoop(on?loop:null)};run();document.addEventListener('visibilitychange',run);
 addEventListener('resize',()=>{if(held){size();dirty=false;draw()}});

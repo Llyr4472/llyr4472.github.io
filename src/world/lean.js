@@ -17,3 +17,7 @@ export const leaves=balls=>(a,b,c,P,N)=>{if(N[a*3+1]<-.62&&N[b*3+1]<-.62&&N[c*3+
   return !balls.some(([x,y,z,r])=>[a,b,c].every(v=>{const X=(P[v*3]-x)/r,Y=(P[v*3+1]-y)/(r*.8),Z=(P[v*3+2]-z)/r;return X*X+Y*Y+Z*Z<.86}))};
 // nothing facing straight down
 export const above=(a,b,c,P,N)=>!(down(a,N)&&down(b,N)&&down(c,N));
+// the same shape without its smallest triangles, for when it is so far off that they are smaller than a point on the screen. It shares the corners, so it costs almost no memory
+export function coarser(g,min){const P=g.attributes.position.array,ix=g.index.array,out=[],L=(a,b)=>(P[a*3]-P[b*3])**2+(P[a*3+1]-P[b*3+1])**2+(P[a*3+2]-P[b*3+2])**2,m=min*min;
+  for(let i=0;i<ix.length;i+=3){const a=ix[i],b=ix[i+1],c=ix[i+2];if(Math.max(L(a,b),L(b,c),L(c,a))>=m)out.push(a,b,c)}
+  const o=new THREE.BufferGeometry();for(const n in g.attributes)o.setAttribute(n,g.attributes[n]);o.setIndex(new THREE.BufferAttribute(new ix.constructor(out),1));return o}
