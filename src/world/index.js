@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import {COMMON} from './glsl.js'; import {PLACES,STOPS,pathAt,nearest,dayAt,follow,HAND,FINGER,hand,settle,raise,LAND} from './path.js'; import {DOM,HILL,VN,HW,HH,HX,HZ,HZ0} from './dims.js'; import {crew,geometry,fewer,copies,plane,picture} from './parts.js'; import {mistMap} from './mist.js'; import * as QU from './quality.js'; import {FXAAShader} from 'three/addons/shaders/FXAAShader.js';
+import * as THREE from 'three'; import {COMMON} from './glsl.js'; import {PLACES,STOPS,pathAt,nearest,dayAt,follow,HAND,FINGER,hand,settle,raise,LAND,pulse} from './path.js'; import {DOM,HILL,VN,HW,HH,HX,HZ,HZ0} from './dims.js'; import {crew,geometry,fewer,copies,plane,picture} from './parts.js'; import {mistMap} from './mist.js'; import * as QU from './quality.js'; import {FXAAShader} from 'three/addons/shaders/FXAAShader.js';
 THREE.ColorManagement.enabled=false;
 // Draws the valley into a canvas and follows the page scroll. Rejects when the device cannot draw it.
 export async function createWorld({canvas,intro=true,onPlace=()=>{},onLit=()=>{},onLost=()=>{},onFirst=()=>{},built=async()=>{},go=null,pause=()=>{}}){
@@ -292,7 +292,7 @@ const stat={};function draw(){haze.draw(R);R.setRenderTarget(main);R.setClearCol
 
 let prev=0;
 // how often the screen asks for a picture: the shorter waits of late, so one slow frame says nothing
-const asks=[];let asked=0,tick=16.7,beat=0;const listen=now=>{if(asked&&now-asked<200)asks.push(now-asked);asked=now;if(asks.length>=24){asks.sort((a,b)=>a-b);tick=asks[6];asks.length=0}};
+const asks=[];let asked=0,tick=16.7,nth=0;const listen=now=>{if(asked&&now-asked<200)asks.push(now-asked);asked=now;if(asks.length>=24){asks.sort((a,b)=>a-b);tick=asks[6];asks.length=0}};
 // paint front to back, so nothing hidden gets painted first: near things, fog, land, Himalaya, sky
 scene.children[0].renderOrder=10;himal.renderOrder=20;
 for(const t of [wa,wb]){R.setRenderTarget(t);R.setClearColor(0,0);R.clear()}size();
@@ -324,8 +324,8 @@ for(const m of oneSided)m.side=THREE.FrontSide;   // which sides are drawn is on
 await drawn();await tune();
 // the colour of the opening soaks straight into this first picture, which holds still until it is in. Firefox tidies its memory once at about that moment, and on a still picture nobody sees it
 let may=!go;go?.then(()=>{may=true});if(onFirst())arrT=-.1;if(!INTRO)light();
-let half=false,odd=0;
-function loop(now){if(!may)return;listen(now);half=coarse&&P.every===1&&!arr&&!fly&&time-lastMove>6&&Math.abs(clamp(scrollY/range)-prog)<.002;if(half&&(odd^=1))return;if(!half&&P.every>1&&++beat%P.every)return;if(born===null){born=now;prev=now}const raw=(now-prev)/1000;prev=now;const dt=Math.min(.15,Math.max(.004,raw));const age=(now-born)/1000;
+let half=false,odd=0;const beat=pulse();
+function loop(now){if(!may)return;listen(now);half=coarse&&P.every===1&&!arr&&!fly&&time-lastMove>6&&Math.abs(clamp(scrollY/range)-prog)<.002;if(half&&(odd^=1))return;if(!half&&P.every>1&&++nth%P.every)return;if(born===null){born=now;prev=now}const raw=(now-prev)/1000;prev=now;const dt=beat(raw);const age=(now-born)/1000;
  if(!lit&&may){smooth=raw<.045?smooth+1:0;if(smooth>5||age>1.2)light()}   // come alive only once frames arrive evenly
  if(P.room&&!fly&&time-lastMove>4){P.rise(now);if(P.level<top){top=P.level;dirty=true}else fit()}if(dirty){dirty=false;size()}step(calm?dt*.35:dt);draw();if(lit)ahead();if(fly&&fly.t>=1){const d=fly.done;fly=null;d()}
  if(half||raw>.2)P.reset();else if(age>.6&&!Q.has('p')){window.__ms=raw*1000;if(P.feed(raw*1000,tick,now))fit()}}
