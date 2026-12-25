@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import test from 'node:test';import assert from 'node:assert/strict';
-import {PLACES,STOPS,pathAt,stopAt,nearest,dayAt,follow,HAND,FINGER,hand,settle,raise,LAND} from '../src/world/path.js';
+import {PLACES,STOPS,pathAt,stopAt,nearest,dayAt,follow,HAND,FINGER,hand,settle,raise,LAND,pulse} from '../src/world/path.js';
 const at=s=>{const p={},l={};pathAt(s,p,l);return {p,l}};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 test('six places in flight order with their pages',()=>{
@@ -69,3 +69,5 @@ const hitchy=(ev,from,frame)=>{const h=hand(false),c={x:from,v:0,z:from};h.jump(
 test('turning round in mid-flight takes you to a place, not to somewhere between',()=>{for(let g=.45;g<1.3;g+=.02){const r=ride([wheel(.1,4),wheel(g,4,.05,-NOTCH)],{from:2});assert.ok(Math.abs(r.end-Math.round(r.end))<.1,'after '+g.toFixed(2)+' s rests at '+r.end)}});
 test('a late frame never leaves you stranded between two places',()=>{let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<1500;i++){const ev=[],late=rnd()*.12,again=.6+rnd()*.05;for(let j=0;j<4;j++)ev.push({t:.1+j*.05,d:NOTCH});for(let j=0;j<4;j++)ev.push({t:again+j*.05,d:-NOTCH});
   const r=hitchy(ev,2,()=>rnd()<late?.06+rnd()*.25:1/60);assert.ok(Math.abs(r.end-Math.round(r.end))<.1,i+' rests at '+r.end);assert.ok(Math.abs(r.y-r.end)<.003,i+': page '+r.y+', picture '+r.end);assert.ok(r.end>.9&&r.end<3.1,i+' flew off to '+r.end)}});
+
+test('a slow phone keeps real time, and a single late frame is not a leap',()=>{for(const fps of [60,30,20,12,8]){const b=pulse();for(let i=0;i<20;i++)b(1/fps);assert.ok(Math.abs(b(1/fps)-1/fps)<1e-9,fps+' a second')}const b=pulse();for(let i=0;i<30;i++)b(1/60);assert.ok(b(.25)<=.06);assert.ok(Math.abs(b(1/60)-1/60)<1e-9)});

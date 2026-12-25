@@ -80,3 +80,6 @@ export const stopAt=i=>i/LEGS;
 export function nearest(s){const x=clamp(s)*LEGS,i=Math.round(x);return {i,d:Math.abs(x-i)}}
 // on an upright screen the box covers the foot of the view, so the picture is lifted by this share of the screen. The landing has no box and stays as it is.
 export const raise=(vh,aspect,s)=>{if(aspect>=1)return 0;const f=clamp(s*LEGS);return clamp(120/vh-.08,0,.15)*f*f*(3-2*f)};
+
+// How much time a frame stands for. A phone that is always slow keeps real time, so nothing runs in slow motion; a single late frame counts as a short one, so nothing leaps
+export const pulse=()=>{let usual=1/60;return raw=>{const dt=Math.min(.15,Math.max(.004,Math.min(raw,Math.max(.05,usual*1.4))));usual+=(Math.min(.15,raw)-usual)*.2;return dt}};

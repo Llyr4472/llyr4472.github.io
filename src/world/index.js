@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import {COMMON} from './glsl.js'; import {PLACES,STOPS,pathAt,nearest,dayAt,follow,HAND,FINGER,hand,settle,raise,LAND} from './path.js'; import {DOM,HILL,VN,HW,HH,HX,HZ,HZ0} from './dims.js'; import {crew,geometry,copies,plane,picture} from './parts.js'; import {FXAAShader} from 'three/addons/shaders/FXAAShader.js';
+import * as THREE from 'three'; import {COMMON} from './glsl.js'; import {PLACES,STOPS,pathAt,nearest,dayAt,follow,HAND,FINGER,hand,settle,raise,LAND,pulse} from './path.js'; import {DOM,HILL,VN,HW,HH,HX,HZ,HZ0} from './dims.js'; import {crew,geometry,copies,plane,picture} from './parts.js'; import {FXAAShader} from 'three/addons/shaders/FXAAShader.js';
 THREE.ColorManagement.enabled=false;
 // Draws the valley into a canvas and follows the page scroll. Rejects when the device cannot draw it.
 export async function createWorld({canvas,intro=true,onPlace=()=>{},onLit=()=>{},onLost=()=>{},onFirst=()=>{},built=async()=>{},go=null,pause=()=>{}}){
@@ -317,8 +317,8 @@ for(const m of oneSided)m.side=THREE.FrontSide;   // which sides are drawn is on
 await drawn();
 // the colour of the opening soaks straight into this first picture, which holds still until it is in. Firefox tidies its memory once at about that moment, and on a still picture nobody sees it
 let may=!go;go?.then(()=>{may=true});if(onFirst())arrT=-.1;if(!INTRO)light();
-let half=false,odd=0;
-function loop(now){if(!may)return;half=coarse&&!arr&&time-lastMove>30&&Math.abs(clamp(scrollY/range)-prog)<.002;if(half&&(odd^=1))return;if(born===null){born=now;prev=now}const raw=(now-prev)/1000;prev=now;const dt=Math.min(.15,Math.max(.004,raw));const age=(now-born)/1000;
+let half=false,odd=0;const beat=pulse();
+function loop(now){if(!may)return;half=coarse&&!arr&&time-lastMove>30&&Math.abs(clamp(scrollY/range)-prog)<.002;if(half&&(odd^=1))return;if(born===null){born=now;prev=now}const raw=(now-prev)/1000;prev=now;const dt=beat(raw);const age=(now-born)/1000;
  if(!lit&&may){smooth=raw<.045?smooth+1:0;if(smooth>5||age>1.2)light()}   // come alive only once frames arrive evenly
  if(dirty){dirty=false;dpr=FULL*LV[li];size()}step(calm?dt*.35:dt);draw();if(lit)ahead();if(fly&&fly.t>=1){const d=fly.done;fly=null;d()}
  if(raw<.2&&age>1.5&&!Q.has('p')&&!half)pace(raw*1000,now)}
