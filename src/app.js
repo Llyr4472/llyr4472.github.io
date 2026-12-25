@@ -1,6 +1,6 @@
 // Captions, the Places list and the paper sheets. The pages themselves are ordinary HTML; this only makes moving between them feel like one place.
 import {soak} from './soak.js';
-import './style.css';
+import './style.css';import './touch.css';import {feel} from './touch.js';
 const root=document.documentElement,$=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const spots=[...document.querySelectorAll('[data-place]')],places=$('#places'),links=[...places.querySelectorAll('[data-fly]')],sheet=$('#sheet'),page=sheet.querySelector('.page'),scroller=sheet.querySelector('.scroll'),HOME=document.title;
 const PAGES=new Set(['/work/','/projects/','/credentials/','/writing/','/contact/','/about/','/credits/']);
@@ -39,6 +39,7 @@ function shut(){ticket++;if(!root.classList.contains('open'))return;root.classLi
   // after a flight between pages you are somewhere new: say so in the address and put the keyboard there
   if(moved>=0&&!PAGES.has(location.pathname)){history.replaceState(history.state,'',moved?'#'+spots[moved].id:location.pathname);spots[moved].querySelector('h1,h2').focus({preventScroll:true});moved=-1}quiet=false;if(homeward){homeward=false;fly(0,true)}}
 const leave=()=>{if(leaving)return;leaving=true;history.state?.deep?history.go(-history.state.deep):location.assign('/')};addEventListener('pageshow',()=>{leaving=false});
+const hand=feel({spots,links,fly,leave,sheet,scroller,live:()=>!!world});
 // the home tab: put the paper away if there is one, then fly back to the arrival
 for(const a of document.querySelectorAll('[data-home]'))a.addEventListener('click',e=>{if(!world||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();if(sheet.open){homeward=true;leave()}else fly(0,true)});
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(!world||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!inside(a))return;e.preventDefault();places.open=false;open(a.href,true)});
@@ -63,4 +64,4 @@ if(root.classList.contains('world')){
       pale=[...document.querySelectorAll('#arrival>.name,#arrival>.hint')].map(e=>{const c=e.cloneNode(true);c.classList.add('dusk');c.inert=true;c.setAttribute('aria-hidden','true');e.after(c);return c});
       film.canvas.classList.add('in');await wait(160);if(gone||root.classList.contains('quick'))return;root.classList.add('soak');await film.play(1900,x=>{if(x>.36&&!gone&&!root.classList.contains('quick'))turn()})};
     await Promise.race([hand.then(()=>wait(380)),wait(10000),show()]);for(const k of KEYS)removeEventListener(k,end);root.classList.remove('sketch','soak','wash','quick');sketch.remove();addEventListener('scroll',bare,{once:true,passive:true});setTimeout(bare,700)})();
-  import('./world/index.js').then(m=>{const intro=!location.hash&&scrollY<40;const bare=()=>$('#dawn')?.remove();if(intro)root.classList.add('arriving');return m.createWorld({canvas:$('#c'),intro,built:()=>painted?opening:0,pause:()=>film?.struggling()?opening:0,go:opening,onFirst:()=>{if(gone||!sketch?.isConnected||painted||root.classList.contains('quick'))return false;root.classList.add('live');bare();first();return true},onPlace:(i,d,t)=>{if(gone)return;ready();show(d<.24?i:-1);follow(t)},onLit:()=>{if(gone)return;root.classList.add('lit');if(intro)setTimeout(bare,1300);else bare()},onLost:plain})}).then(w=>{clearTimeout(late);if(gone)w.hold(true);else world=w}).catch(e=>{clearTimeout(late);console.warn('The valley could not be drawn here:',e.message);ready();plain()})}
+  import('./world/index.js').then(m=>{const intro=!location.hash&&scrollY<40;const bare=()=>$('#dawn')?.remove();if(intro)root.classList.add('arriving');return m.createWorld({canvas:$('#c'),intro,built:()=>painted?opening:0,pause:()=>film?.struggling()?opening:0,go:opening,onFirst:()=>{if(gone||!sketch?.isConnected||painted||root.classList.contains('quick'))return false;root.classList.add('live');bare();first();return true},onPlace:(i,d,t)=>{if(gone)return;ready();show(d<.24?i:-1);follow(t);hand.moved(t)},onLit:()=>{if(gone)return;root.classList.add('lit');if(intro)setTimeout(bare,1300);else bare()},onLost:plain})}).then(w=>{clearTimeout(late);if(gone)w.hold(true);else world=w}).catch(e=>{clearTimeout(late);console.warn('The valley could not be drawn here:',e.message);ready();plain()})}

@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import {COMMON} from './glsl.js'; import {noiseTex,eyesTex,domeTex,cloudTex,rnd,seed} from './textures.js'; import * as B from './build.js'; import * as S from './places.js'; import {PLACES,STOPS,pathAt,nearest,dayAt,follow,HAND,FINGER,hand,settle,raise} from './path.js'; import {plan,RIVERS,ROADS,BRIDGES,POND} from './city.js'; import {DOM,HILL,VN,HW,HH,HX,HZ,HZ0,unpack,valley,himalaya,facing} from './land.js'; import V_ from './valley.bin?url'; import H_ from './himal.bin?url'; import {FXAAShader} from 'three/addons/shaders/FXAAShader.js';
+import * as THREE from 'three'; import {COMMON} from './glsl.js'; import {noiseTex,eyesTex,domeTex,cloudTex,rnd,seed} from './textures.js'; import * as B from './build.js'; import * as S from './places.js'; import {PLACES,STOPS,pathAt,nearest,dayAt,follow,HAND,FINGER,hand,settle,raise,LAND} from './path.js'; import {plan,RIVERS,ROADS,BRIDGES,POND} from './city.js'; import {DOM,HILL,VN,HW,HH,HX,HZ,HZ0,unpack,valley,himalaya,facing} from './land.js'; import V_ from './valley.bin?url'; import H_ from './himal.bin?url'; import {FXAAShader} from 'three/addons/shaders/FXAAShader.js';
 THREE.ColorManagement.enabled=false;
 // Draws the valley into a canvas and follows the page scroll. Rejects when the device cannot draw it.
 export async function createWorld({canvas,intro=true,onPlace=()=>{},onLit=()=>{},onLost=()=>{},onFirst=()=>{},built=async()=>{},go=null,pause=()=>{}}){
@@ -292,16 +292,20 @@ for(const n of ['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointer
 // the scroll is the hand on the valley (see hand in path.js): one scroll glides you to the next place. Moved by the page itself, it is simply followed
 const LEGS=STOPS.length-1,G=hand(coarse);let down=0;const page=()=>clamp(scrollY/range)*LEGS,push=finger=>{if(FIX===null&&!fly&&!held)G.push(prog*LEGS,finger)};
 addEventListener('wheel',e=>{if(!e.ctrlKey)push(false)},{passive:true});
-for(const n of ['touchstart','touchend','touchcancel'])addEventListener(n,e=>{down=e.touches.length;if(n==='touchstart')push(true)},{passive:true});
+for(const n of ['touchstart','touchend','touchcancel'])addEventListener(n,e=>{down=e.touches.length;if(n==='touchstart'){if(G.at>.01&&G.at<LEGS-.01&&FIX===null&&!fly&&!held&&(page()<.004||page()>LEGS-.004))toPicture();push(true)}},{passive:true});
 addEventListener('keydown',e=>{if(/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key))push(false)});
-function steer(dt){if(G.step(page(),dt,down>0,prog*LEGS)){scrollTo({top:G.at/LEGS*range,behavior:'instant'});G.landed(page())}}
+// brings the page to where the picture is. Done when the page is at rest, or when its coasting has run it against an end, where the next swipe would find nothing left to scroll
+function toPicture(){scrollTo({top:G.at/LEGS*range,behavior:'instant'});G.landed(page())}
+function steer(dt){if(G.step(page(),dt,down>0,prog*LEGS))toPicture()}
 // fly: a straight flight from where you are to a stop, with a lift in the middle
 let fly=null;const RC=new THREE.Vector3(),RT=new THREE.Vector3();
 // the arrival: from further out and earlier in the morning, gliding in to the first place. It waits 1.9 s first: the fade ends, and the browser's own clean-up after it (a 70 ms pause) falls on a still camera
 const HOLD=Q.has('arrive');let arr=HOLD||(INTRO&&!calm)?1:0,arrT=-.45,lit=false,smooth=0;const light=()=>{if(!lit){lit=true;onLit()}};
 function place(){let t=clamp(prog),e=1;pathAt(t,cam.position,T);if(fly){const f=clamp(fly.t);e=f*f*f*(f*(f*6-15)+10);cam.position.lerpVectors(fly.c,cam.position,e);cam.position.y+=Math.sin(Math.PI*e)*fly.lift;T.lerpVectors(fly.l,T,e);t=lerp(fly.p0,t,e)}else if(arr){PV.subVectors(cam.position,T).normalize();cam.position.addScaledVector(PV,130*arr);cam.position.y+=24*arr}RC.copy(cam.position);RT.copy(T);{const n=nearest(fly?(e<.5?fly.p0:prog):prog),p=STOPS[n.i];if(fly)n.d=e<.5?n.d+e*.8:(1-e)*.8;onPlace(n.i,n.d,t);U.uClear.value.set(p.at[0],p.at[1],p.clear||1,p.clear?1-ss(.16,.46,n.d):0)}if(cam.aspect<1)cam.position.lerp(T,-(.12+.10*ss(.20,.42,dayAt(t))*ss(.86,.64,dayAt(t))))
  const d=cam.position.distanceTo(T)*.085;cam.position.y=Math.max(cam.position.y,hAt(cam.position.x,cam.position.z)+3);const right=new THREE.Vector3().subVectors(T,cam.position).cross(cam.up).normalize();cam.position.addScaledVector(right,sm.x*d+Math.sin(time*.13)*d*.18);cam.position.y+=sm.y*d*.45+Math.sin(time*.19)*d*.1;cam.lookAt(T);cam.rotateZ(-sm.x*.012);cam.updateMatrixWorld();const up=Math.round(raise(vh,cam.aspect,t)*vh*4)/4;if(up!==(cam.view?.offsetY||0))cam.setViewOffset(vw,vh,0,up,vw,vh)}
-function step(dt){time+=dt;U.uTime.value=time;if(FIX!==null)prog=FIX;if(fly){fly.t+=dt/1.6}if(FIX===null&&!fly)steer(dt);const tp=FIX??G.at/LEGS;if(arr&&lit&&!HOLD){if(tp>.004)arrT=Math.max(0,arrT);arrT+=dt*(tp>.004?2.4:1)/4.2;const f=clamp(arrT),h=1-f*f*(3-2*f);arr=f<1?h*h*h:0}if(FIX===null){chase.x=prog;const w=coarse?FINGER:HAND;prog=follow(chase,tp,G.easing?settle(chase,tp,w):w,dt);if(Math.abs(prog-tp)<1e-5)G.easing=false;if(Math.abs(prog-tp)>.002)lastMove=Math.max(lastMove,time-1)}
+function step(dt){time+=dt;U.uTime.value=time;if(FIX!==null)prog=FIX;if(fly){fly.t+=dt/fly.s}if(FIX===null&&!fly)steer(dt);const tp=FIX??G.at/LEGS;if(arr&&lit&&!HOLD){if(tp>.004)arrT=Math.max(0,arrT);arrT+=dt*(tp>.004?2.4:1)/4.2;const f=clamp(arrT),h=1-f*f*(3-2*f);arr=f<1?h*h*h:0}if(FIX===null){chase.x=prog;const w=coarse&&(down||G.easing)?FINGER:HAND;prog=follow(chase,tp,G.easing?settle(chase,tp,w,coarse?LAND:6):w,dt);if(Math.abs(prog-tp)<1e-5)G.easing=false;if(Math.abs(prog-tp)>.002)lastMove=Math.max(lastMove,time-1)}
+ // the flight keeps real time however slow the phone is; wind and birds need short steps
+ dt=Math.min(dt,.05);
  const idle=time-lastMove>5;const tx=idle?Math.sin(time*.31)*.5:tilt.x,ty=idle?-.25+Math.sin(time*.47)*.16:tilt.y;const k=1-Math.exp(-dt*(idle?.35:3.2));sm.x=lerp(sm.x,tx,k);sm.y=lerp(sm.y,ty,k);
  const day=(fly?lerp(dayAt(fly.p0),dayAt(prog),ss(0,1,fly.t)):dayAt(prog))-.13*arr;U.uDay.value=ss(-.14,.9,day);const el=lerp(.02,.27,ss(0,1,day)),az=-.60;U.uSunDir.value.set(Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el));
  place();sim.u.uShift.value.set(T.x,T.z).sub(U.uWC.value).divideScalar(640);U.uWC.value.set(T.x,T.z);U.uO.value.set(cam.position.x,cam.position.z);for(const f of far)f.o.visible=Math.hypot(f.x-cam.position.x,f.z-cam.position.z)<f.reach;
@@ -346,7 +350,7 @@ await drawn();
 // the colour of the opening soaks straight into this first picture, which holds still until it is in. Firefox tidies its memory once at about that moment, and on a still picture nobody sees it
 let may=!go;go?.then(()=>{may=true});if(onFirst())arrT=-.1;if(!INTRO)light();
 let half=false,odd=0;
-function loop(now){if(!may)return;half=coarse&&!arr&&time-lastMove>30&&Math.abs(clamp(scrollY/range)-prog)<.002;if(half&&(odd^=1))return;if(born===null){born=now;prev=now}const raw=(now-prev)/1000;prev=now;const dt=Math.min(.05,Math.max(.004,raw));const age=(now-born)/1000;
+function loop(now){if(!may)return;half=coarse&&!arr&&time-lastMove>30&&Math.abs(clamp(scrollY/range)-prog)<.002;if(half&&(odd^=1))return;if(born===null){born=now;prev=now}const raw=(now-prev)/1000;prev=now;const dt=Math.min(.15,Math.max(.004,raw));const age=(now-born)/1000;
  if(!lit&&may){smooth=raw<.045?smooth+1:0;if(smooth>5||age>1.2)light()}   // come alive only once frames arrive evenly
  if(dirty){dirty=false;dpr=FULL*LV[li];size()}step(calm?dt*.35:dt);draw();if(lit)ahead();if(fly&&fly.t>=1){const d=fly.done;fly=null;d()}
  if(raw<.2&&age>1.5&&!Q.has('p')&&!half)pace(raw*1000,now)}
@@ -354,7 +358,7 @@ const run=()=>{const on=!held&&!document.hidden;if(on)prev=performance.now();win
 addEventListener('resize',()=>{if(held){size();dirty=false;draw()}});
 async function flyTo(i){const s=i/(STOPS.length-1);light();fly?.done();
   if(calm){await canvas.animate([{opacity:1},{opacity:0}],{duration:125,fill:'forwards'}).finished;scrollTo({top:s*range,behavior:'instant'});prog=s;chase={x:s,v:0,z:s};G.jump(i);step(.016);draw();canvas.getAnimations().forEach(a=>a.cancel());canvas.animate([{opacity:0},{opacity:1}],{duration:125});return}
-  return new Promise(done=>{const to={},look={};pathAt(s,to,look);fly={t:0,p0:clamp(prog),c:RC.clone(),l:RT.clone(),lift:Math.min(90,Math.hypot(to.x-RC.x,to.z-RC.z)*.16),done};scrollTo({top:s*range,behavior:'instant'});prog=s;chase={x:s,v:0,z:s};G.jump(i);arr=0})}
+  return new Promise(done=>{const to={},look={};pathAt(s,to,look);const far=Math.hypot(to.x-RC.x,to.z-RC.z);fly={t:0,s:clamp(.95+far/600,1.1,1.6),p0:clamp(prog),c:RC.clone(),l:RT.clone(),lift:Math.min(90,far*.16),done};scrollTo({top:s*range,behavior:'instant'});prog=s;chase={x:s,v:0,z:s};G.jump(i);arr=0})}
 window.__dbg={get frames(){return stat.n},setProg:s=>{FIX=s;prog=s},scene,fin,gustLen:()=>Math.hypot(gust.x,gust.z),stat,get arrival(){return arr},get reveal(){return lit?1:0},R,cam,step,draw,get dpr(){return dpr},get prog(){return prog},get unseen(){return unseen.length}};document.documentElement.dataset.ready='1';
 return {flyTo,hold(on){if(held!==on){held=on;run()}},progress:()=>prog};
 }
