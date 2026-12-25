@@ -1,5 +1,4 @@
 // Where a painting must lie so that it covers exactly what the live camera sees. Sizes are in tangents of the view angle: half the width, up, down.
-// The page's first script carries this function as text (tools/pages.mjs), so it may use nothing from outside itself.
 export function frame(W,H,i){
   const a=W/H,tall=a<1,T=x=>Math.tan(x*Math.PI/360),span=tall?[.325,.488,i?.58:.488]:[2.2*T(38),T(38),T(38)];
   // the same view angle as size() and the same lift as raise() in the valley

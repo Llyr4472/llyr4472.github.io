@@ -1,4 +1,4 @@
-// Paints the pictures of the valley from the valley itself: the ones on the pages (public/still) and the link previews (public/og). The ink drawings that open the site come from tools/lines.mjs
+// Paints the pictures of the valley from the valley itself: the ones on the pages (public/still) and the link previews (public/og).
 // Build, serve dist, then: node tools/stills.mjs http://127.0.0.1:4475/
 import {chromium} from 'playwright-core';import {writeFile,mkdir} from 'node:fs/promises';import {STOPS,stopAt} from '../src/world/path.js';import {PAGES} from './pages.mjs';
 const url=process.argv[2],b=await chromium.launch({channel:'msedge',args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist']});await mkdir('public/still',{recursive:true});await mkdir('public/og',{recursive:true});
