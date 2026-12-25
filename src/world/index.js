@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import {COMMON} from './glsl.js'; import {PLACES,STOPS,pathAt,nearest,dayAt,follow,HAND,FINGER,hand,settle,raise,LAND} from './path.js'; import {frame} from '../frame.js'; import {DOM,HILL,VN,HW,HH,HX,HZ,HZ0} from './dims.js'; import {crew,geometry,copies,plane,picture} from './parts.js'; import {FXAAShader} from 'three/addons/shaders/FXAAShader.js';
+import * as THREE from 'three'; import {COMMON} from './glsl.js'; import {PLACES,STOPS,pathAt,nearest,dayAt,follow,HAND,FINGER,hand,settle,raise,LAND,pulse} from './path.js'; import {frame} from '../frame.js'; import {DOM,HILL,VN,HW,HH,HX,HZ,HZ0} from './dims.js'; import {crew,geometry,copies,plane,picture} from './parts.js'; import {FXAAShader} from 'three/addons/shaders/FXAAShader.js';
 THREE.ColorManagement.enabled=false;
 // Draws the valley into a canvas and follows the page scroll. Rejects when the device cannot draw it.
 export async function createWorld({canvas,shown=()=>0,where=async()=>({at:0}),cover=async()=>true,onPlace=()=>{},onLit=()=>{},onLost=()=>{}}){
@@ -326,8 +326,8 @@ window.__dbg={get frames(){return stat.n},setProg:s=>{FIX=s;prog=s},scene,fin,gu
 if(SHOT||FIX!==null){if(SHOT)await whole();pose({at:0,far:Q.has('arrive')});await drawn();light();if(SHOT){document.documentElement.dataset.ready='1';return {flyTo:async()=>{},hold(){},progress:()=>prog}}}
 else for(;;){const s=await where();if(s.at)await whole();if(dirty){dirty=false;size()}pose(s);await drawn();if(!dirty&&await cover(s)&&!dirty)break}
 if(!arr)light();
-let half=false,odd=0;
-function loop(now){half=coarse&&!arr&&time-lastMove>30&&Math.abs(clamp(scrollY/range)-prog)<.002;if(half&&(odd^=1))return;if(born===null){born=now;prev=now}const raw=(now-prev)/1000;prev=now;const dt=Math.min(.15,Math.max(.004,raw));const age=(now-born)/1000;
+let half=false,odd=0;const beat=pulse();
+function loop(now){half=coarse&&!arr&&time-lastMove>30&&Math.abs(clamp(scrollY/range)-prog)<.002;if(half&&(odd^=1))return;if(born===null){born=now;prev=now}const raw=(now-prev)/1000;prev=now;const dt=beat(raw);const age=(now-born)/1000;
  wake=ss(0,1.6,age);
  if(!lit){smooth=raw<.045?smooth+1:0;if(smooth>5||age>1.2)light()}   // come alive only once frames arrive evenly
  if(dirty){dirty=false;dpr=FULL*LV[li];size()}step(calm?dt*.35:dt);draw();if(lit)ahead();if(fly&&fly.t>=1){const d=fly.done;fly=null;d()}
